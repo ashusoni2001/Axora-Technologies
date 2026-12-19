@@ -9,6 +9,12 @@
  * project env vars, then redeploy. `on` / `true` / `1` enable it; any other
  * value — or unset — keeps it off. (Vite only exposes `VITE_`-prefixed vars,
  * and inlines them at build time.)
+ *
+ * VITE_IMMERSIVE_DESIGN — picks the whole site design at build time. Handled
+ * in vite.config.js, which swaps the page entry: `on` / `true` / `1` build the
+ * immersive 3D design (src/immersive/); any other value — or unset — builds
+ * the current design (this file's flags, src/main.jsx). Restart `npm run dev`
+ * / redeploy after changing it.
  */
 const raw = (import.meta.env.VITE_THEME_PALETTE ?? "").toString().trim().toLowerCase();
 

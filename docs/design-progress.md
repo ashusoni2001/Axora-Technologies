@@ -1,6 +1,6 @@
 # Design Overhaul — Progress Log & Resume Handoff
 
-> Last worked: **2026-07-18** (Section 5 WIRED + curated per-industry + honesty/copy refinements — see Content phase §C) · Branch: **`dev-exp`**
+> Last worked: **2026-12-19** (immersive 3D redesign behind `VITE_IMMERSIVE_DESIGN` — see the first section below; before that 2026-07-18, Section 5 — Content phase §C) · Branch: **`dev-exp`**
 > Companions: [`design-audit.md`](./design-audit.md) (overhaul analysis) ·
 > [`polish-audit.md`](./polish-audit.md) (multi-agent polish audit + prioritized backlog).
 > This file is the living build log — read it first when resuming.
@@ -30,6 +30,40 @@
    under "Verification quirk" below.
 
 ---
+
+## Immersive redesign behind a switch (2026-12-14, uncommitted on `dev-exp`)
+New dark 3D design ported from the approved prototype (`Downloads/axora-immersive-site`) with the
+immersive-web skill. Architecture + rules are in `CLAUDE.md` → "Immersive design".
+- **Switch:** `VITE_IMMERSIVE_DESIGN=on` (also true/1, any case) → new design; off/false/unset → current
+  design. Build-time (vite.config.js swaps the page entry). Switch-off build verified **byte-identical**
+  to the pre-change build (all of off/false/False/0/unset).
+- **Code:** `src/immersive/` (React port; Three.js engine lazy-loaded) + `src/data/immersive.js`
+  (immersive-only copy + 3D stage forms). Shared data files feed both designs. `three@0.187` added.
+  `index.css` got 2 `@source not` lines so Tailwind never scans the new design (output unchanged).
+- **Owner decisions:** phone menu button added (prototype had none); Work chips keep the 5s
+  auto-rotation (silent — the brain pulses only on a visitor's own click).
+- **Beyond the prototype (phone/robustness only):** hero card starts mid-screen on phones so the
+  brain shows first; stats stay one row; HUD label sits under content + hides over the footer;
+  drag ends cleanly on scroll/cancel; canvas ignores address-bar resizes; quiet no-WebGL fallback;
+  focus trap + arrow-key tabs; GLSL `smoothstep` edge-order fix.
+- **Verified** (Chromium, real GPU): all 5 sections + shapes, tab morphs, chips + rotation, case
+  studies (pipeline modes, Esc, focus return), phone layout + menu, reduced motion, no-WebGL. Frame
+  JS ≈3 ms desktop; ≈16 ms at 4× CPU slowdown on a big screen (same cost as the prototype).
+- **Owner follow-ups (same day):** hero eyebrow "AI · Data · Software Engineering" REMOVED; the
+  capability ticker moved from the hero's bottom edge to that spot (contained to the text column).
+  **No-overlap rule:** shapes are now fitted into the free space beside the text (never a fixed
+  offset).
+- **Owner follow-ups (2026-12-19):** Work's globe is BACK (the first no-overlap version hid it) and
+  the dots no longer appear/vanish suddenly. Each dot now fades by its distance to text instead of
+  the whole shape switching off; dots move on springs; the globe is bigger so it shows round the
+  cards; the brain rises above the footer; on phones every section has its own shape above its card
+  (sections got more top room; menu links stop higher). Same 900 px/s scroll, before → after:
+  biggest brightness change in 0.1 s 89% → 27% (laptop), 96% → 59% (phone); share of the page with no
+  dots 43% → 5%, 96% → 46%. ~85 fps, engine ≈3–4 ms a frame. 0 dots over text on every checked
+  moving frame, 9 sizes (390–2560px) + the production build; switch-off build still byte-identical.
+- **To see it locally:** add `VITE_IMMERSIVE_DESIGN=on` to `.env`, restart `npm run dev`.
+- ⚠️ Playwright tip: the test Chrome profile has **25% zoom saved for `localhost`** — open
+  `http://[::1]:<port>/` instead (screenshots then work fine).
 
 ## Content phase (2026-07-14) — Work redesign + Section 5 rewrite (IN PROGRESS, uncommitted)
 
@@ -81,13 +115,55 @@ Copilot"), curated **lead / support / set-aside** per industry. Full copy → [`
 - Notable call: **SaaS/GCC leads AirRAG, not JAAGI** (differs from the shipped proof-map) — headlining a
   single-user desktop tool to a GCC would breach the honesty wall. **Owner to confirm.**
 
-### Open for next session (2026-07-15)
-1. **Finalise the per-industry card copy** line-by-line using [`section5-rewrite.md`](./section5-rewrite.md).
-2. Decide structure: keep the honest "set aside" rows, or show only **lead + support** per industry.
-3. Confirm the **SaaS/GCC → AirRAG-lead** swap vs the shipped proof-map.
-4. Then **wire into code:** corrected copy into `sectors.js`/`projects.js`, **fix the live P0 overclaims**,
-   align Work industry-mode to lead/support.
-5. Finalise Work sub-copy wording.
+### C. Section 5 WIRED + CURATED + refined (2026-07-18, uncommitted; lint/build clean, browser-verified)
+Re-ran 3 code-reading agents for fresh capability sheets (`AirRag-v2` / `JAAGI` / `SafeRide-V2`). Key
+correction: **M3M is DEMO/PROPOSAL stage, NOT a live pilot** (no M3M docs indexed) → M3M left OUT of the copy.
+
+1. **All-3-per-industry wired first** (the docx Section-5 layout): `sectors.js` rewritten to `cards:[{id,desc}]`
+   (fit-ordered); old `challenges/useCases/outcomes/headline/proof` fields removed. `Work.jsx` sector mode
+   renders the cards with sector-specific copy (module-level `byId` lookup; dropped the old `proof`-filter).
+2. **Then CURATED — owner chose the "Balanced" filter** (each industry shows only genuine fits, from the
+   capability sheets' STRONG/PLAUSIBLE/WEAK ratings): RE=AirRAG+JAAGI · Healthcare=AirRAG+SafeRide ·
+   Legal=AirRAG+JAAGI · Logistics=SafeRide+AirRAG · SaaS/GCC=all 3 · Mobility=SafeRide+AirRAG. Dropped
+   misfits: JAAGI×{Healthcare,Logistics,Mobility}, SafeRide×{Legal,RealEstate}. Grid `.n2` centres 2-product sectors.
+3. **P0 overclaims FIXED in `projects.js`** (Featured descs + case-study modals): AirRAG "fully air-gapped"
+   → "runs on your own hardware", dropped "zero outbound"/knowledge-graph highlight/"and chapter"; "12 languages"
+   → "Multilingual"; proof tile 12-Languages → 4-Channels; tag "Knowledge Graph" → "ReAct Agent". SafeRide
+   "SMS to emergency contacts" → "connects to your alert system"; dropped "0 false positives" + "12/12 Hindi" tiles.
+4. **Reveal bug fixed:** 3 persistent-keyed cards + `viewport.once:true` + `whileInView` + `AnimatePresence`
+   reorder left non-first cards stuck at `opacity:0` on sector switch ("only AirRAG shows"). Fix = key each grid
+   `motion.div` by `` `${sector ?? "featured"}-${p.id}` `` → clean remount, reveal re-fires.
+5. **Intro lines** (per-sector felt-pain line) added, then **REMOVED at owner's request** (render + `intro` data
+   + `.sector-intro` CSS gone; `.schips` margin back to 30px).
+6. **Language terms genericized site-wide** (broader-audience call): all "English / Hinglish / Hindi" removed
+   from cards + modals (→ "Multilingual"); grep=0 in `src`. Also removed "Built for internal know-how, not
+   patient records." from the Healthcare AirRAG card.
+7. **COPY RULE — no negative words in cards** (not/no/never/won't/nothing/…): swept all 15 cards (8 rewritten,
+   e.g. SaaS JAAGI "not a company-wide rollout" → "for one engineer's own machine… each pausing for your okay
+   first"). **Applies to ALL future card copy.**
+8. **Sector cards made clickable → the same `ProjectModal` as Featured:** `openable = !!p.caseStudy`; the card
+   `.foot` (Watch / Case study →) + whole-card `.pcard-hit` now render in both modes; shared "Discuss a
+   <industry> build" CTA kept below the grid. Both click paths verified opening the modal across sectors.
+9. **Copy finalisation IN PROGRESS (ultracode judge-panel workflows):** Real Estate done (5 angles → 3 judges
+   [all ranked "felt-pain" #1] → synth; honesty-clean). RE final = AirRAG + JAAGI. The other 5 industries still
+   carry the first-pass blurbs — run the same pass per industry.
+
+Files this session: `src/data/sectors.js` (rewritten + curated), `src/data/projects.js` (overclaim fixes +
+language genericized), `src/sections/Work.jsx` (curated render, clickable cards, reveal-key fix, intro removed),
+`src/index.css` (`.sector-cta`; `.sector-intro` added then removed). `SectorPlaybook.jsx` still dead/unimported.
+
+### Open for next session (updated 2026-07-18)
+1. **Finalise per-industry card copy** for the remaining 5 industries (Healthcare, Legal, Logistics, SaaS,
+   Mobility) — run the Real-Estate judge-panel pass per industry; honour the **no-negative-words** rule and the
+   no-specific-languages rule.
+2. **Owner decisions still open:** M3M framing (currently omitted; AirRAG case-study modal kicker + `statusLabel`
+   still say "Live pilot" — reconcile); keep SafeRide case-study "women's safety **in India**" or broaden it;
+   keep or drop the generic "Multilingual" / "3 Languages" stat.
+3. **Work sub-copy** (SectionHeading `sub` = "Pick your industry — we'll show you the builds that fit.") — finalise.
+4. **Non-Section-5 doc items still pending** (owner-driven, one at a time): Hero H1 swap (kills the rotating word),
+   Expertise title, Expertise card1/card5 titles, JAAGI/AirRAG Featured `desc`s, About (item 7), Contact form
+   (item 8 — no form exists), Footer tagline (item 9).
+5. **`section5-rewrite.md` is SUPERSEDED** — the live copy lives in `sectors.js`; keep the doc only as history.
 
 ---
 
