@@ -63,8 +63,38 @@ Optimized for **Vercel** (auto-detects Vite).
 
 - **Build command:** `npm run build`
 - **Output directory:** `dist`
-- **Environment variables:** none required (set `VITE_THEME_PALETTE=on` only if you
-  want the theme picker exposed)
+- **Environment variables:** none required for the light design. `VITE_CLEAR_DESK_DESIGN=on`
+  builds the Clear Desk design (seven pages, `src/desk/`), `VITE_IMMERSIVE_DESIGN=on` the dark
+  3D design (`src/immersive/`); neither builds the light one described above.
+  `VITE_THEME_PALETTE=on` exposes the theme picker of the light design. See `.env.example`.
+
+### Contact form of the Clear Desk design
+
+`api/contact.js` runs on Vercel as `/api/contact` and emails each enquiry through the company's own
+mailbox at GoDaddy, with [Nodemailer](https://nodemailer.com). It signs in as `as@axoratechnologies.in`.
+Enquiries arrive at the address in `src/data/contact.js`, and replying to one writes to the visitor.
+
+1. In Vercel, open **Project → Settings → Environment Variables**, add `SMTP_PASS` with the password of
+   `as@axoratechnologies.in`, mark it **Sensitive**, and redeploy. It is the only value that is needed.
+   When that password changes, change it here as well.
+2. Send one enquiry from the site and check that it arrives.
+
+**To try it locally**, add `SMTP_PASS` to `.env` and restart `npm run dev`. This sends real email.
+
+**If enquiries don't arrive**, open **Project → Logs** in Vercel and search for `NOT emailed`. The entry
+gives the reason and holds the whole enquiry, so it can still be answered. Vercel keeps logs only for a
+limited time.
+
+**If the log says `535 Authentication Failed`**, the mail server was reached but refused the login:
+
+- Compare the password length in the log with the real one. If they differ, the value was cut or mistyped.
+- Sign in to the webmail with the same address and password. If that fails, it's the wrong password (it has to
+  be the mailbox's own, not the one of the GoDaddy account) or the address only forwards and has no mailbox.
+- If the webmail works, check in its settings that access for other (third-party) apps is switched on. With
+  two-factor sign-in, create an application password there and use that one.
+
+**Limits:** 5 enquiries from one visitor in 10 minutes and 30 an hour in total. The counts start again
+when Vercel starts a new copy of the function.
 
 ## Featured Projects
 

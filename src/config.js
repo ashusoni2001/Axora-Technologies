@@ -15,6 +15,9 @@
  * immersive 3D design (src/immersive/); any other value — or unset — builds
  * the current design (this file's flags, src/main.jsx). Restart `npm run dev`
  * / redeploy after changing it.
+ *
+ * VITE_CLEAR_DESK_DESIGN — the same for the Clear Desk design (src/desk/). With
+ * both on, Clear Desk wins.
  */
 const raw = (import.meta.env.VITE_THEME_PALETTE ?? "").toString().trim().toLowerCase();
 

@@ -1,7 +1,10 @@
 @import "tailwindcss";
-/* Keep the immersive design (VITE_IMMERSIVE_DESIGN) out of this design's CSS. */
+/* Keep the other designs (VITE_IMMERSIVE_DESIGN, VITE_CLEAR_DESK_DESIGN) out of this design's CSS. */
 @source not "./immersive";
 @source not "./data/immersive.js";
+@source not "./desk";
+@source not "./data/desk.js";
+@source not "./data/deskPages.js";
 
 /* ============================================================
    AXORA TECHNOLOGIES — Design system & motion (tokenized)

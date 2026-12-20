@@ -5,14 +5,16 @@
 - **Package:** `axora-portfolio@1.0.0`
 - **Dev:** `npm run dev` | **Build:** `npm run build` | **Lint:** `npm run lint`
 - **Deploy target:** Vercel (auto-detects Vite)
-- **Two designs, one build switch — `VITE_IMMERSIVE_DESIGN`** (see "Immersive design" below):
-  `on`/`true`/`1` → the dark immersive 3D design (`src/immersive/`); anything else or unset →
-  the current light design (`src/main.jsx` → `App.jsx`). Default = current design.
+- **Three designs, two build switches** (`on`/`true`/`1`; anything else or unset = off):
+  `VITE_CLEAR_DESK_DESIGN` → the Clear Desk design, seven pages (`src/desk/`, see below);
+  `VITE_IMMERSIVE_DESIGN` → the dark immersive 3D design (`src/immersive/`); neither → the
+  current light design (`src/main.jsx` → `App.jsx`). Both on → Clear Desk wins.
 - **Current design:** Light, token-driven with a runtime theme switcher. Rebuilt on the
   `dev` branch from the `A:\ML_WORK\ML_WORK\Axora-Technologies` reference prototype.
 
 ## Project Structure
 ```
+api/contact.js                          — server function on Vercel: emails the Clear Desk contact form
 src/
 ├── components/
 │   ├── background/NeuralCanvas.jsx      — full-page accent-reactive dot network
@@ -25,6 +27,11 @@ src/
 ├── lib/animations.js                   — Framer Motion reveal presets
 ├── index.css                           — design tokens + bespoke component classes
 ├── App.jsx                             — bg layers + shell + sections + ThemeSwitcher
+├── desk/                               — the Clear Desk design (only built when switched on)
+│   ├── main.jsx · DeskApp.jsx · router.jsx · route.js · desk.css (standalone, no Tailwind)
+│   ├── sendEnquiry.js · enquiry.js     — sends the contact form to api/contact.js · what both sides check
+│   ├── stage/                          — own WebGL 2 engine: dots, 3D objects, hover and drag
+│   └── components/ · pages/ · fonts/ · assets/
 └── immersive/                          — the immersive design (only built when switched on)
     ├── main.jsx · ImmersiveApp.jsx · immersive.css (standalone, no Tailwind)
     ├── stage/{createBrainStage, shapes}.js — Three.js dot-brain engine (lazy-loaded)
@@ -54,6 +61,36 @@ src/
   honours `prefers-reduced-motion`.
 - `Button` renders `<a>` when given `href`, else `<button>`; `icon` is an Icon name string.
 - ESLint: `motion` is whitelisted in varsIgnorePattern.
+
+## Clear Desk design (`VITE_CLEAR_DESK_DESIGN`)
+Pale green, seven real pages, dots that turn into one 3D object per page. Chosen by the owner on
+2026-12-20 (colors "Clear Desk", menu A "All open") out of `../portfolio-themes`.
+- **Words** live in `src/data/desk.js`, word for word from the owner's brief; page addresses, titles
+  and descriptions in `src/data/deskPages.js`. Contact details come from `src/data/contact.js`.
+  Don't add headlines, numbers, testimonials or services that the owner hasn't approved.
+- **Pages:** `vite.config.js` (`deskDesign`) writes one HTML file per page with its own title and
+  description. A new page needs an entry in `deskPages.js` and in `DeskApp.jsx`.
+  `npm run preview` answers `/about` with the home page's file (the app corrects it); a plain
+  static host and `/about/` get the right file.
+- **Colors:** page colors are the tokens at the top of `desk.css`; dots and 3D objects can't read
+  CSS, theirs are in `stage/colours.js`. Green = software, plum = a person, in words, dots and
+  objects alike. Raspberry is the main button and nothing else. Bands are lighter than the page.
+- **Owner's rules:** dots always stay; at most one 3D object per page; scrolling tells the story;
+  every picture can be pointed at and dragged, clicking does nothing; nothing overlaps anything;
+  nothing is drawn while nothing moves. A section must not become a stacking context.
+- **Reduced motion / no WebGL:** still pictures in `assets/stills/`; retake them if colors change.
+- **Contact form:** `sendEnquiry` posts to `/api/contact` (`api/contact.js`), which emails the enquiry
+  with Nodemailer through the company's own mailbox at GoDaddy: signed in as as@axoratechnologies.in, to
+  the address in `src/data/contact.js` (support@); a reply goes to the visitor
+  (owner, 2026-12-20; same way as Karmon and Axora Exports). GoDaddy can take 9 s, so keep the time
+  limits (25 s in the function, 30 s in the browser). Needs one secret, `SMTP_PASS`, in Vercel and in `.env` (see `.env.example`). The form says
+  "received" only after the mail server has accepted it; in every other case it shows the approved
+  "wasn't sent" line, keeps all input, and the enquiry is written to the function's log. Hidden trap
+  field against bots, 5 per visitor in 10 minutes, 30 an hour in total. `npm run dev` runs the same
+  function (`contactApi` in `vite.config.js`), so with a real password it sends real email; `npm run
+  preview` doesn't run it. The function is deployed with every design, but only Clear Desk calls it.
+- **Not live-ready until:** `SMTP_PASS` is set and a real enquiry has arrived, and the Privacy Policy
+  text is approved (the page and all links to it are left out until then).
 
 ## Immersive design (`VITE_IMMERSIVE_DESIGN`)
 Dark "one brain, two halves" design: a fixed Three.js canvas of ~16k dots (7k on phones) —

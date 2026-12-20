@@ -31,6 +31,17 @@
 
 ---
 
+## Clear Desk design behind its own switch (2026-12-20, uncommitted on `dev-exp`)
+The eight-page site from the owner's brief, in the colors and with the menu the owner picked.
+Architecture + rules: `CLAUDE.md` → "Clear Desk design". Mockups stay outside the repo
+(`../portfolio-themes`, `../portfolio-exploded`).
+- **Switch:** `VITE_CLEAR_DESK_DESIGN=on`. Off → both other designs build byte-identical to `fb6e892`.
+- **Owner decisions:** menu A; own switch; short menu names; the form example stands below its label
+  instead of inside the field; no privacy page or links until its text is approved; the form sends
+  directly, through the company's own mailbox with Nodemailer (`api/contact.js`), no form service.
+- **Open:** set `SMTP_PASS` in Vercel and see a real enquiry arrive, approve the privacy policy, try it on
+  a real phone and in Safari and Firefox, and check `/about` and an unknown address on a Vercel preview.
+
 ## Immersive redesign behind a switch (2026-12-14, uncommitted on `dev-exp`)
 New dark 3D design ported from the approved prototype (`Downloads/axora-immersive-site`) with the
 immersive-web skill. Architecture + rules are in `CLAUDE.md` → "Immersive design".
