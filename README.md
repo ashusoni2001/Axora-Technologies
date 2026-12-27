@@ -64,7 +64,7 @@ Optimized for **Vercel** (auto-detects Vite).
 - **Build command:** `npm run build`
 - **Output directory:** `dist`
 - **Environment variables:** none required for the light design. `VITE_CLEAR_DESK_DESIGN=on`
-  builds the Clear Desk design (seven pages, `src/desk/`), `VITE_IMMERSIVE_DESIGN=on` the dark
+  builds the Clear Desk design (eight pages, `src/desk/`), `VITE_IMMERSIVE_DESIGN=on` the dark
   3D design (`src/immersive/`); neither builds the light one described above.
   `VITE_THEME_PALETTE=on` exposes the theme picker of the light design. See `.env.example`.
 
@@ -106,4 +106,3 @@ when Vercel starts a new copy of the function.
 
 - **Email:** support@axoratechnologies.in
 - **Phone:** +91 9654252335
-- **LinkedIn:** https://www.linkedin.com/company/axora-technologies-exports/

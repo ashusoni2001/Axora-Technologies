@@ -1,12 +1,12 @@
 import { Button, Lead, Reveal, Split, TextLink } from "../components/bits";
-import { invoice as copy } from "../../data/desk";
+import Fields from "../components/Fields";
+import { invoice as copy } from "../retired";
 import { Dots, Solid } from "../stage/Stage";
 import { useWide } from "../stage/context";
 
 const x = copy.example;
-const differs = (f) => f.order !== f.invoice;
 const LABELS = [
-  ...x.fields.map((f, i) => ({ at: `field${i}`, text: f.label, strong: differs(f), still: [50.5, [18, 36, 51.7, 69][i]], when: (s) => s.apart > 0.97 })),
+  ...x.fields.map((f, i) => ({ at: `field${i}`, text: f.label, strong: f.order !== f.invoice, still: [50.5, [18, 36, 51.7, 69][i]], when: (s) => s.apart > 0.97 })),
   { at: "order", text: x.columns[1], plain: true, below: true, still: [20.2, 88.4] },
   { at: "invoice", text: x.columns[2], plain: true, below: true, still: [78.8, 88.4] },
 ];
@@ -20,10 +20,12 @@ export default function Invoice() {
   );
   return (
     <main>
-      <Lead title={copy.title} text={copy.text} picture={<Dots form="sheets" />} />
+      <Lead className="long" title={copy.title} text={copy.text} picture={<Dots form="sheets" />} />
 
       <Split title={copy.checked.title}>
-        <p>{copy.checked.text}</p>
+        {copy.checked.text.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
       </Split>
 
       <section className="feature band">
@@ -34,26 +36,7 @@ export default function Invoice() {
               <p className="note">{x.note}</p>
             </div>
             {!wide && documents}
-            <table className="fields">
-              <thead>
-                <tr>
-                  {x.columns.map((c) => (
-                    <th key={c} scope="col">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {x.fields.map((f) => (
-                  <tr key={f.label} className={differs(f) ? "differs" : undefined}>
-                    <th scope="row">{f.label}</th>
-                    <td>{f.order}</td>
-                    <td>{f.invoice}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Fields columns={x.columns} fields={x.fields} />
             <p className="result">
               <strong>{x.result[0]}</strong> {x.result[1]}
             </p>

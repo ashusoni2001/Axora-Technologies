@@ -3,7 +3,6 @@ import { shared } from "../../data/desk";
 import Logo from "./Logo";
 
 const YEAR = new Date().getFullYear();
-const LISTS = [shared.services, [shared.about, shared.contact]];
 
 export default function Footer({ path }) {
   return (
@@ -14,7 +13,7 @@ export default function Footer({ path }) {
           <p>{shared.tagline}</p>
         </div>
         <nav className="fnav" aria-label="Footer">
-          {LISTS.map((links) => (
+          {shared.footer.map((links) => (
             <ul key={links[0].href}>
               {links.map((l) => (
                 <li key={l.href}>
@@ -27,10 +26,8 @@ export default function Footer({ path }) {
           ))}
         </nav>
         <div className="fcontact">
+          {/* The link to LinkedIn comes back once the company page there has its new address (CLAUDE.md, "Brand"). */}
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
-          <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Axora Technologies on LinkedIn">
-            LinkedIn
-          </a>
         </div>
         <p className="cp">{shared.copyright(YEAR)}</p>
       </div>

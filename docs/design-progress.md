@@ -1,6 +1,6 @@
 # Design Overhaul — Progress Log & Resume Handoff
 
-> Last worked: **2026-12-19** (immersive 3D redesign behind `VITE_IMMERSIVE_DESIGN` — see the first section below; before that 2026-07-18, Section 5 — Content phase §C) · Branch: **`dev-exp`**
+> Last worked: **2026-12-23** (new texts for the Clear Desk design, a proposal — see the first section below; before that 2026-12-22, its final content, 2026-12-19, immersive 3D redesign, and 2026-07-18, Section 5 — Content phase §C) · Branch: **`dev-exp`**
 > Companions: [`design-audit.md`](./design-audit.md) (overhaul analysis) ·
 > [`polish-audit.md`](./polish-audit.md) (multi-agent polish audit + prioritized backlog).
 > This file is the living build log — read it first when resuming.
@@ -31,8 +31,40 @@
 
 ---
 
-## Clear Desk design behind its own switch (2026-12-20, uncommitted on `dev-exp`)
-The eight-page site from the owner's brief, in the colors and with the menu the owner picked.
+## Clear Desk: texts from the identity review (2026-12-23, uncommitted on `dev-exp`, PROPOSAL)
+Built in so the owner can judge them on the site; not approved yet. Which parts are a proposal and the rules
+for them: `CLAUDE.md` → "Clear Desk design". The state before: `../portfolio-before-2026-12-23`.
+- **Home:** new headline and text with AirRAG right below them, a fifth starting point, and the examples
+  before the services, each shown with a part of the page it leads to.
+- **Healthcare:** new opening; the example is now a dental visit with tooth, finding and treatment, every line
+  of a draft beside the sentence it came from; software companies that serve clinics come first.
+- **Other pages:** AirRAG (`#airrag`) and the sample policy under one heading on Automation, a paragraph about
+  PDFs on Invoice, a new headline on About, clearer text above the form.
+- **Both older designs:** "Live pilot" and "Your data never leaves your walls." are gone from the AirRAG texts
+  in `projects.js`. Nothing else in them changed (built with those texts put back: byte-identical). The live
+  site shows the old claims until this is pushed.
+- **Router:** an address with a #target that is opened directly now also lands right on a first visit, when the
+  fonts arrive after the jump.
+- **Checked** in a hidden browser on the local site: all pages from 320 to 2560px, every state of the examples,
+  every link, pointing and dragging, less motion. **Not checked:** real phones, Safari, Firefox, a real email.
+- **Left out until the owner has given the facts:** who is responsible, price and length of the assessment,
+  who owns the source code. The LinkedIn link comes back when that page has its new address.
+
+## Clear Desk: final content and page versions (2026-12-22, uncommitted on `dev-exp`)
+The owner picked one version per page out of the mockups in `../portfolio-content`; they are now in the
+site. Rules for further changes: `CLAUDE.md` → "Clear Desk design".
+- **New:** the page `/industries/healthcare` with an example to try (one consultation, three documents);
+  on Home four short prompts and a compact preview of that example; two decisions on Consulting; product
+  features next to internal work, two questions to documents and AirRAG on Automation; terms for agencies
+  on Software; five criteria instead of the founder text on About.
+- **Changed:** menu Consulting, Automation, Software, Healthcare, Examples, About, with the menu button
+  from 940px down; three lists in the footer; the three layers of the box in the new order (still pictures
+  `box` and `automation` replaced); the form asks for the service first and for the frequency only when it
+  fits. How the form sends, checks and reports is unchanged.
+- Looked at on a screen for the first time on 2026-12-23, together with the texts above.
+
+## Clear Desk design behind its own switch (2026-12-20, committed `0823b1b`)
+The site from the owner's first brief, in the colors and with the menu the owner picked.
 Architecture + rules: `CLAUDE.md` → "Clear Desk design". Mockups stay outside the repo
 (`../portfolio-themes`, `../portfolio-exploded`).
 - **Switch:** `VITE_CLEAR_DESK_DESIGN=on`. Off → both other designs build byte-identical to `fb6e892`.

@@ -26,8 +26,13 @@ const part01 = (x, a, b) => clamp((x - a) / (b - a));
 
 /** Thickness of a layer; its upper side is at this height. */
 const SLAB = 38;
-const RIM = [C.soft, C.soft, C.person];
-const NAMES = shared.services.map((s) => s.label);
+/** The three services from top to bottom, in the order of the list on the services page, each with the look of its layer. */
+const LOOK = {
+  consulting: { slab: C.warm, rim: C.person, lamps: 3 },
+  automation: { slab: C.base, rim: C.soft, lamps: 6 },
+  software: { slab: C.low, rim: C.soft, lamps: 4 },
+};
+const LAYERS = shared.services.map((s) => ({ id: s.id, name: s.label, ...LOOK[s.id] }));
 
 /** The names of the three layers, one under the other in a single picture. */
 let names = null;
@@ -36,19 +41,22 @@ function nameSheet() {
   const c = document.createElement("canvas");
   [c.width, c.height] = [1000, 312];
   const g = c.getContext("2d");
-  g.font = "600 57.6px Sora, system-ui, sans-serif";
+  const size = (px) => (g.font = `600 ${px}px Sora, system-ui, sans-serif`);
+  size(57.6);
   g.letterSpacing = "-0.6px";
+  const widest = Math.max(...LAYERS.map((l) => g.measureText(l.name).width));
+  size(57.6 * Math.min(1, 990 / widest)); // the longest name has to fit on its layer
   g.fillStyle = C.name;
   g.textBaseline = "middle";
-  NAMES.forEach((n, i) => g.fillText(n, 0, 54 + i * 104));
+  LAYERS.forEach((l, i) => g.fillText(l.name, 0, 54 + i * 104));
   return (names = c);
 }
 
 // ---------- pieces that are used more than once ----------
-const drawPlate = (g, i) => {
-  g.paint([C.base, C.low, C.warm][i]).block(0, 0, 0, 300, SLAB, 300, { r: 26, edge: 2.6, steps: 7 });
-  g.paint(RIM[i], { glow: true }).frame(0, SLAB + 0.4, 0, 286, 286, 20, 3.2, 7);
-  for (let k = 0; k < 7; k++) g.paint(k < [6, 4, 3][i] ? RIM[i] : C.off, { glow: true }).lamp(150.3, SLAB / 2, 100 - k * 15, 2.6);
+const drawPlate = (g, { slab, rim, lamps }) => {
+  g.paint(slab).block(0, 0, 0, 300, SLAB, 300, { r: 26, edge: 2.6, steps: 7 });
+  g.paint(rim, { glow: true }).frame(0, SLAB + 0.4, 0, 286, 286, 20, 3.2, 7);
+  for (let k = 0; k < 7; k++) g.paint(k < lamps ? rim : C.off, { glow: true }).lamp(150.3, SLAB / 2, 100 - k * 15, 2.6);
 };
 const drawBelt = (g, y = 0) => {
   g.paint(C.low).block(0, y, -3, 280, 10, 78);
@@ -118,10 +126,11 @@ function kit() {
       self.parts.push(p);
       return p;
     },
-    /** A layer with its lit frame and its name. */
-    layer(i, at = 0) {
-      const p = self.part((shape) => drawPlate(shape, i), { at: stand(0, at, 0) });
-      const glow = { at: [0, at + SLAB + 0.5, 0], w: 286, d: 286, tint: tint(RIM[i]), power: 1 };
+    /** The layer of a service, with its lit frame and its name. */
+    layer(id, at = 0) {
+      const i = LAYERS.findIndex((l) => l.id === id);
+      const p = self.part((shape) => drawPlate(shape, LAYERS[i]), { at: stand(0, at, 0) });
+      const glow = { at: [0, at + SLAB + 0.5, 0], w: 286, d: 286, tint: tint(LAYERS[i].rim), power: 1 };
       const name = { picture: nameSheet, piece: [0, i / 3, 1, 1 / 3], at: [8, at + SLAB / 2 + 0.5, 150.3], across: [250, 0, 0], down: [0, -26, 0], alpha: 1 };
       self.glows.push(glow);
       self.prints.push(name);
@@ -144,7 +153,7 @@ function kit() {
 // ---------- 1. a request goes through the check and on to a person ----------
 function automation() {
   const k = kit();
-  k.layer(0);
+  k.layer("automation");
   const belt = k.part((g) => drawBelt(g));
   const arch = k.part((g) => drawArch(g));
   const tray = k.part((g) => drawTray(g));
@@ -208,7 +217,7 @@ function automation() {
 // ---------- 2. the tools you have, and the one that joins them ----------
 function software() {
   const k = kit();
-  k.layer(1);
+  k.layer("software");
   const tools = TOOLS.map(([x, z, h]) => k.part((g) => drawTool(g, x, z, h)));
   const hub = k.part((g) => {
     drawHub(g);
@@ -254,7 +263,7 @@ function software() {
 // ---------- 3. three options, then one of them ----------
 function consulting() {
   const k = kit();
-  k.layer(2);
+  k.layer("consulting");
   const path = k.part((g) => drawPath(g));
   const who = k.part((g) => g.paint(C.person).person(-23, 0, 0, 50));
   const ways = WAYS.map((_, i) => k.part((g) => drawWay(g.paint("#ffffff"), i)));
@@ -298,8 +307,8 @@ function consulting() {
 const LID = 18;
 /** Light between two closed layers. */
 const GAP = 15;
-const INSIDE = [
-  (g) => {
+const INSIDE = {
+  automation(g) {
     drawBelt(g);
     drawArch(g);
     drawTray(g);
@@ -310,13 +319,13 @@ const INSIDE = [
     drawSheet(g, C.soft, C.softDeep, 114, 10.2, -3);
     drawSheet(g, C.person, C.personDeep, 61, 9.4, 95);
   },
-  (g) => {
+  software(g) {
     TOOLS.forEach(([x, z, h]) => drawTool(g, x, z, h));
     drawHub(g);
     drawCap(g, BODY);
     drawArms(g);
   },
-  (g) => {
+  consulting(g) {
     drawPath(g);
     g.paint(C.person).person(-23, 10, 0, 50);
     WAYS.forEach((_, i) => drawWay(g.paint(i ? C.tool : C.soft), i));
@@ -325,18 +334,18 @@ const INSIDE = [
       drawPadTop(g.paint(i ? C.tool : C.softDeep), i, i ? 13 : 44);
     });
   },
-];
-const INSIDE_SHADES = [
-  [[0, -3, 280, 78, 3, 0, 10], [9, -2.5, 18, 111, 4, 0, 66], [61, 95, 66, 66, 4, 0, 10]],
-  [[-100, 0, 64, 64, 5, 0, 52], [0, 0, 78, 78, 5, 0, 44], [100, 0, 64, 64, 5, 0, 44]],
-  [[89, -97, 66, 66, 5, 0, 44], [-23, 0, 28, 28, 14, 10, 74]],
-];
+};
+const INSIDE_SHADES = {
+  automation: [[0, -3, 280, 78, 3, 0, 10], [9, -2.5, 18, 111, 4, 0, 66], [61, 95, 66, 66, 4, 0, 10]],
+  software: [[-100, 0, 64, 64, 5, 0, 52], [0, 0, 78, 78, 5, 0, 44], [100, 0, 64, 64, 5, 0, 44]],
+  consulting: [[89, -97, 66, 66, 5, 0, 44], [-23, 0, 28, 28, 14, 10, 74]],
+};
 function box({ logo }) {
   const k = kit();
-  const layers = [0, 1, 2].map((i) => k.layer(i));
-  const inside = INSIDE.map((draw) => k.part((g) => draw(g)));
+  const layers = LAYERS.map((l) => k.layer(l.id));
+  const inside = LAYERS.map((l) => k.part((g) => INSIDE[l.id](g)));
   const lid = k.part((g) => g.paint(C.low).block(0, 0, 0, 300, LID, 300, { r: 26, edge: 2.6, steps: 7 }));
-  const seams = [0, 1, 2].map((i) => k.part((g) => g.paint(RIM[i], { glow: true }).sheet(0, 0, 0, 288, 288, 22, 7), { seam: true }));
+  const seams = LAYERS.map((l) => k.part((g) => g.paint(l.rim, { glow: true }).sheet(0, 0, 0, 288, 288, 22, 7), { seam: true }));
   const mark = { picture: () => logo, piece: [0, 0, 1, 1], at: [0, 0, 0], across: [168, 0, 0], down: [0, 0, 148], alpha: 1 };
   k.prints.push(mark);
 
@@ -374,7 +383,7 @@ function box({ logo }) {
         const glow = 1 - ramp(room, GAP + 2, GAP + 26); // the light between two layers; further apart you see into them
         Object.assign(seams[i], { at: stand(0, y[i] + SLAB + 1, 0), alpha: glow });
         l.glow.power = lerp(0.75, 1.5, glow);
-        for (const [x, z, w, d, r, y0, y1] of INSIDE_SHADES[i]) k.shades.push([x, z, w, d, r, y[i] + SLAB + y0 * tall, y[i] + SLAB + y1 * tall, 0.58]);
+        for (const [x, z, w, d, r, y0, y1] of INSIDE_SHADES[LAYERS[i].id]) k.shades.push([x, z, w, d, r, y[i] + SLAB + y0 * tall, y[i] + SLAB + y1 * tall, 0.58]);
         if (i) k.shades.push([0, 0, 300, 300, 26, y[i - 1], y[i - 1] + SLAB, 0.34]);
       });
       k.shades.push([0, 0, 300, 300, 26, y[3], y[3] + LID, 0.34]);

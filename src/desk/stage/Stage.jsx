@@ -5,8 +5,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import markUrl from "../assets/axora-mark.webp";
 import { Context, useMedia, useStage } from "./context";
 
+// only the pictures that a page shows: whatever is named here ends up in the build
 const stills = Object.fromEntries(
-  Object.entries(import.meta.glob("../assets/stills/*.webp", { eager: true, query: "?url", import: "default" })).map(([path, url]) => [path.match(/([\w-]+)\.webp$/)[1], url])
+  Object.entries(import.meta.glob("../assets/stills/{box,brain,globe,graph,net,strand}.webp", { eager: true, query: "?url", import: "default" })).map(([path, url]) => [path.match(/([\w-]+)\.webp$/)[1], url])
 );
 
 export function StageProvider({ children }) {

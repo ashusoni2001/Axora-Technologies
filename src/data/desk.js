@@ -1,298 +1,286 @@
-/* All words of the Clear Desk design (src/desk), word for word from the owner's brief of 2026-12-19.
-   Headings are lists of pieces: plain text, or [text, "hu"] = serif, for people, and [text, "ai"] = mono, for
-   software. Short menu names approved on 2026-12-20. */
+/* The words of the Clear Desk design (src/desk). Addresses, page titles and descriptions are in deskPages.js.
 
-const AUTOMATION = "/services/ai-workflow-automation";
-const SOFTWARE = "/services/custom-software-integrations";
-const CONSULTING = "/services/ai-software-consulting";
-const INVOICE = "/solutions/invoice-purchase-order-automation";
+   Approved by the owner on 2026-12-27 for a local review; publishing is a separate decision. A company speaks here: no
+   personal names, and nothing that sounds like hired hands or like the only thing Axora does. */
+import { ABOUT, CONTACT, SERVICES } from "./deskPages.js";
+
+/** The contact page with a service already chosen in the form: one of the `ask` values below. */
+const ask = (service) => `${CONTACT}?service=${service}`;
+
+const toHome = { label: "Home", href: "/" };
+const toServices = { label: "Services", href: SERVICES };
+const toWork = { label: "Our Work", href: "/#work" };
+const toAbout = { label: "About", href: ABOUT };
+const toContact = { label: "Contact", href: CONTACT };
 
 export const shared = {
   skip: "Skip to content",
-  servicesMenu: "Services",
+  /** The three services, from top to bottom: the rows on the services page and the layers of the box beside them
+      (stage/solids.js, which needs these ids). The menus don't use this. */
   services: [
-    { label: "AI & Workflow Automation", short: "Automation", href: AUTOMATION },
-    { label: "Custom Software & Integrations", short: "Software", href: SOFTWARE },
-    { label: "AI & Software Consulting", short: "Consulting", href: CONSULTING },
+    { id: "consulting", label: "AI & Software Consulting" },
+    { id: "automation", label: "AI Implementation & Automation" },
+    { id: "software", label: "Custom Software & Integrations" },
   ],
-  example: { label: "Invoice example", href: INVOICE },
-  about: { label: "About", href: "/about" },
-  contact: { label: "Contact", href: "/contact" },
-  cta: { label: "Discuss your project", href: "/contact" },
-  tagline: "AI automation, custom software, and consulting.",
+  /** the bar and the sheet; the contact button stands beside them */
+  menu: [toHome, toServices, toWork, toAbout],
+  footer: [
+    [toHome, toServices, toWork],
+    [toAbout, toContact],
+  ],
+  contact: toContact,
+  cta: { label: "Discuss your project", href: CONTACT },
+  tagline: "AI consultancy and software engineering agency.",
   copyright: (year) => `© ${year} Axora Technologies.`,
 };
+const nameOf = Object.fromEntries(shared.services.map((s) => [s.id, s.label]));
 
+/* ==================== Home ==================== */
 export const home = {
-  title: [["AI", "ai"], " and ", ["custom software", "hu"], " that improve how your business operates."],
-  text: "Axora helps you decide what to automate, integrate the systems you already use, and build software for the workflows those systems don’t cover.",
+  title: "AI consulting, automation and custom software",
+  text: "Axora is an AI consultancy and software engineering agency. Bring us a business problem, a product idea or a technical requirement. We’ll help you identify the right solution and build it.",
   primary: shared.cta,
-  secondary: { label: "Explore our services", href: "#services" },
-  services: {
-    title: [["Three ways", "hu"], " to work with Axora"],
+  secondary: { label: "See our work", href: "#work" },
+  // below the buttons
+  direct: {
+    text: "The company that recommends your solution also builds it.",
+    link: { label: "How we work", href: `${SERVICES}#how-we-work` },
+  },
+  what: {
+    title: "What we do",
+    text: "Start with advice, or come to us with a finished specification. We can take on the whole project or the part you need.",
     items: [
       {
-        title: "AI & Workflow Automation",
-        text: "Automate recurring work across documents, inboxes and business systems. Keep people in control of exceptions.",
-        link: { label: "Explore workflow automation", href: AUTOMATION },
+        title: nameOf.consulting,
+        text: "Find out where AI and software can help, what to build or buy, and what it will take.",
+        href: `${SERVICES}#consulting`,
       },
       {
-        title: "Custom Software & Integrations",
-        text: "Connect existing tools or build the internal software your team needs to manage approvals, data and reporting.",
-        link: { label: "Explore custom software", href: SOFTWARE },
+        title: nameOf.automation,
+        text: "Bring AI into your operations and products through intelligent assistants, automated workflows, document search and new features in your existing software.",
+        href: `${SERVICES}#automation`,
       },
       {
-        title: "AI & Software Consulting",
-        text: "Identify what’s worth automating and get a recommendation on whether to use existing software, buy a tool or build.",
-        link: { label: "Explore AI and software consulting", href: CONSULTING },
+        title: nameOf.software,
+        text: "SaaS products, MVPs, web applications and internal tools, connected to the systems you already use.",
+        href: `${SERVICES}#software`,
       },
     ],
   },
-  examples: {
-    title: ["See what this ", ["looks like", "hu"]],
-    note: "Illustrative examples",
+  who: {
+    title: "Who we work with",
     items: [
       {
-        title: "Catch an invoice discrepancy.",
-        text: "Compare a supplier invoice with the purchase order and send mismatches for review.",
-        link: { label: "See the invoice example", href: INVOICE },
+        title: "Agencies",
+        text: "Offer clients AI and software projects with an engineering partner. We can deliver the complete project or lead the technical part of yours.",
+        href: `${SERVICES}#agency-partnerships`,
       },
       {
-        title: "Replace spreadsheet-based approvals.",
-        text: "Give each request an owner, a status and a decision history.",
-        link: { label: "See the approvals example", href: `${SOFTWARE}#approvals-example` },
+        title: "Startups and founders",
+        text: "Turn a product idea into a working first version with a technical partner who helps you decide what to build first.",
+        href: `${SERVICES}#software`,
       },
       {
-        title: "Decide whether to build or buy.",
-        text: "Compare three ways to solve the same workflow problem before committing to development.",
-        link: { label: "See the assessment example", href: `${CONSULTING}#assessment-example` },
+        title: "Businesses and operations teams",
+        text: "Replace repetitive work and disconnected tools with automation and software built around your processes.",
+        href: `${SERVICES}#automation`,
+      },
+      {
+        title: "Software companies",
+        text: "Add AI to your product, develop new features or commission custom engineering.",
+        href: `${SERVICES}#automation`,
       },
     ],
+    note: "We work across industries, with specialist experience in dental and healthcare technology.",
   },
-  how: {
-    title: ["How we ", ["work", "hu"]],
-    steps: [
+  /* Three projects, in this order. Nothing invented belongs here, and no client is named. */
+  work: {
+    title: "Selected work",
+    // Axora's part (the owner, 2026-12-27) of a larger product that belongs to somebody else
+    assistant: {
+      title: "AI Assistant for Dental Professionals",
+      status: "Healthcare · AI implementation",
+      text: [
+        "Turns recorded dental consultations into clinical notes, referral letters and patient summaries, ready for the dentist to review.",
+      ],
+      // the whole case study; it names no client and no product
+      more: {
+        title: "Our contribution",
+        text: "The assistant is part of a larger healthcare product. We developed the AI that drafts each document and contributed to the application’s frontend and backend.",
+      },
+      link: { label: "Discuss healthcare software", href: ask("healthcare") },
+    },
+    airrag: {
+      title: "AirRAG: AI Document Search",
+      status: "Generative AI · Product demonstration",
+      text: "Built by Axora to answer questions about documents and show the passages behind each answer.",
+      link: { label: "Discuss document search", href: ask("automation") },
+    },
+    consultancy: {
+      title: "Website for a Brand Consultancy",
+      status: "Web development · Live",
+      text: ["Presents the consultancy’s services and collects client requirements before the first call."],
+    },
+  },
+  why: {
+    title: "Why work with Axora",
+    items: [
       {
-        title: "Map the workflow.",
-        text: "Identify the systems involved, where work slows down, and how your team handles exceptions today.",
+        title: "Advice grounded in engineering",
+        text: "We combine AI expertise with software engineering, so our recommendations account for what it takes to build them.",
       },
       {
-        title: "Agree on a first step.",
-        text: "Choose an improvement you can evaluate. That might mean changing an existing tool, running a pilot or scoping a build.",
+        title: "The plan carries into the build",
+        text: "Consulting and implementation stay with us. You don’t have to brief a second supplier.",
       },
       {
-        title: "Test it before expanding.",
-        text: "Use representative examples and compare the result with the process you have today.",
+        title: "Clear terms",
+        text: "Scope, cost and deliverables are defined before work begins.",
+      },
+      {
+        title: "A small first step",
+        text: "Validate the solution with a small engagement before making a larger investment.",
       },
     ],
   },
   close: {
-    title: ["Let’s discuss the ", ["workflow", "ai"], " you want to ", ["improve", "hu"]],
-    text: "Tell us what’s slowing your team down and which tools are involved. The first conversation is about understanding the problem and whether Axora is a fit.",
+    title: "Tell us what you want to solve or build",
+    text: "A few sentences are enough. We’ll review them and reply with a recommended next step.",
     button: shared.cta,
   },
 };
 
-export const automation = {
-  title: [["Automate", "ai"], " recurring workflows ", ["without losing control.", "hu"]],
-  text: "Axora connects the tools your team already uses, automates routine steps, and routes exceptions to the people who can resolve them.",
-  what: {
-    title: "What we automate",
-    items: [
-      {
-        title: "Document intake.",
-        text: "Extract information from recurring PDFs and emails so staff don’t have to re-enter it.",
-      },
-      { title: "Inbox-to-system handoffs.", text: "Turn incoming requests into draft records for the right team." },
-      {
-        title: "Approval routing.",
-        text: "Send a request to the right person with the details they need to make a decision.",
-      },
-    ],
-  },
-  how: {
-    title: "How it works",
-    text: "Use software rules for checks with a clear answer, such as whether a required reference is missing. Use AI where the input varies, such as an email written in plain language. When something is unclear, send it to a person with the original source.",
-    nodes: ["Input", "Check", "Human review"],
-    status: "The reference is missing. The original request is ready for review.",
-  },
-  pilot: {
-    title: "What a pilot measures",
-    text: "Start with one workflow and a sample of past requests. Compare handling time, how often the system gets the result right, and how often people need to step in. Use that evidence to decide whether to expand.",
-  },
-  example: {
-    title: "Example: Check invoices against purchase orders",
-    text: "See how a workflow can catch a quantity mismatch before it reaches accounting.",
-    link: { label: "See the invoice example", href: INVOICE },
-    button: { label: "Discuss an automation project", href: "/contact?service=automation" },
-  },
-};
-
-export const software = {
-  title: ["Build ", ["the software", "ai"], " your existing tools ", ["don’t provide.", "hu"]],
-  text: "Axora builds internal applications and integrations around the way your team works, so you can improve a process without replacing systems that already work.",
-  what: {
-    title: "What we build",
-    items: [
-      { title: "Internal tools.", text: "Give your team a clear way to submit, track and approve work." },
-      {
-        title: "System integrations.",
-        text: "Connect applications that don’t share data and reduce duplicate entry.",
-      },
-      {
-        title: "Operational reporting.",
-        text: "Bring the information for a specific decision into one view.",
-      },
-    ],
-  },
-  example: {
-    title: "Example: Replace spreadsheet-based approvals",
-    note: "Illustrative interface.",
-    // [text, n] = the part of the sentence that mark n points out on the screen
-    text: [
-      "An approval request goes to its assigned reviewer. The requester can see ",
-      ["who owns the next step", 1],
-      ", ",
-      ["when it’s due", 2],
-      " and ",
-      ["how it was resolved", 3],
-      ".",
-    ],
-    request: { label: "Request", value: "Supplier change" },
-    owner: { label: "Owner", value: "Operations" },
-    due: { label: "Due", value: "Friday" },
-    status: { label: "Status", value: "Awaiting review" },
-    history: { label: "Decision history", items: ["Request submitted", "Assigned to Operations"] },
-    show: "Show decision history",
-    hide: "Hide decision history",
-  },
-  delivery: {
-    title: "What delivery includes",
-    text: "We agree what the first release must do, test it against representative tasks and hand over the documentation your team needs. Ongoing support is scoped separately. If an existing tool already fits, we’ll say so.",
-    button: { label: "Discuss a software project", href: "/contact?service=software" },
-  },
-};
-
-export const consulting = {
-  title: [["Decide", "hu"], " what to ", ["automate", "ai"], " before you invest in building it."],
-  text: "The Axora AI & Software Assessment maps how a workflow operates today, compares your options, and defines a first step you can evaluate.",
-  when: {
-    title: "When to start here",
-    text: "You know what slows your team down, but not whether to change the process, buy a tool or build software. Start by comparing those options before committing to development.",
-  },
-  receive: {
-    title: "What you receive",
-    items: [
-      {
-        title: "Workflow map.",
-        text: "See the current process, systems, handoffs and exceptions in one place.",
-      },
-      {
-        title: "Build-vs-buy recommendation.",
-        text: "Understand which option best fits the workflow, what it would take to implement, and who would maintain it.",
-      },
-      {
-        title: "Proposed pilot, where warranted.",
-        text: "Define what to test, what to leave out, and how to judge the result.",
-      },
-    ],
-  },
-  example: {
-    title: "Example: Three ways to improve approvals",
-    note: "Illustrative assessment. Recommendations depend on your workflow and software.",
-    options: [
-      {
-        title: "Use what you have.",
-        text: "Start here if your current tools can already route requests and keep a reliable record of decisions.",
-      },
-      {
-        title: "Buy a tool.",
-        text: "Consider this if a standard product covers the approval rules and connects to your existing systems.",
-      },
-      {
-        title: "Build a solution.",
-        text: "Consider this if the approval rules or integrations are specific enough that neither option fits.",
-      },
-    ],
-    button: { label: "Discuss an assessment", href: "/contact?service=consulting" },
-  },
-};
-
-export const invoice = {
-  title: ["Catch invoice and purchase order ", ["discrepancies", "hu"], " before posting."],
-  text: "Compare supplier invoices with purchase orders, flag missing references or pricing and quantity differences, and send exceptions to the right person for review.",
-  checked: {
-    title: "What gets checked",
-    text: "Check supplier details, purchase order references, quantities and prices against the rules agreed for your workflow. Flag anything unclear for review rather than guessing. This example does not post invoices or make payments.",
-  },
-  example: {
-    title: "Try an example",
-    note: "Sample data.",
-    columns: ["Field", "Purchase order", "Invoice"],
-    fields: [
-      { label: "Supplier", order: "Sample Supplier", invoice: "Sample Supplier" },
-      { label: "Reference", order: "PO-1042", invoice: "PO-1042" },
-      { label: "Quantity", order: "80", invoice: "100" },
-      { label: "Unit price", order: "5.00", invoice: "5.00" },
-    ],
-    result: [
-      "Quantity mismatch: 20 units over the order.",
-      "Review required. No data was sent to an accounting system.",
-    ],
-  },
-  start: {
-    title: "Start with one supplier or invoice format",
-    text: "Test a sample of invoices and purchase orders, including known mismatches. Measure what gets flagged, what still needs a person, and how long review takes. Use the findings to decide whether to expand.",
-    link: { label: "Explore other automation workflows", href: AUTOMATION },
-    button: { label: "Discuss an invoice-matching pilot", href: "/contact?service=invoice-po" },
-  },
-};
-
-export const about = {
-  title: ["An ", ["AI", "ai"], " and software consultancy focused on ", ["practical delivery.", "hu"]],
-  text: "Axora Technologies helps businesses assess where AI and software make sense, build what they need, and integrate it into the way their teams work.",
-  who: {
-    title: "Who you’ll work with",
-    text: "Ashu Soni founded Axora Technologies. His work spans applied AI, software engineering and integrations. Axora works remotely with businesses that need advice, a software build or help connecting existing systems.",
-  },
+/* ==================== Services ==================== */
+export const services = {
+  title: "AI and software services, from strategy to implementation",
+  text: "Engage us for one stage or the entire project. We start with what your business needs, then recommend, design and build around it.",
+  items: [
+    {
+      id: "consulting",
+      title: nameOf.consulting,
+      text: "Know what to build, what to buy and what to leave alone before you spend on development. We assess how your business works today and give you a practical plan.",
+      includes: [
+        "AI adoption strategy",
+        "Business process assessment",
+        "Technology recommendations",
+        "Solution architecture and implementation roadmaps",
+      ],
+      link: { label: "Discuss consulting", href: ask("consulting") },
+    },
+    {
+      id: "automation",
+      title: nameOf.automation,
+      text: "Move from an AI idea to a system your team or customers can use. We build it into your operations or existing product.",
+      includes: [
+        "AI agents and intelligent assistants",
+        "Business workflow automation",
+        "Document intelligence and RAG systems (AI that answers from your documents)",
+        "AI integration into existing software",
+      ],
+      link: { label: "Discuss automation", href: ask("automation") },
+    },
+    {
+      id: "software",
+      title: nameOf.software,
+      text: "Launch a new product, replace a manual process or extend the software you already have. We handle design, development and integration.",
+      includes: [
+        "SaaS products and MVPs",
+        "Web applications and internal tools",
+        "Backend and frontend development",
+        "API and third-party integrations",
+      ],
+      link: { label: "Discuss a software project", href: ask("software") },
+    },
+  ],
   how: {
     title: "How we work",
-    text: "We agree what needs to improve, choose the smallest useful scope, and test it with the people who do the work. We document how the solution works and what your team needs to maintain it.",
+    steps: [
+      {
+        title: "Identify the right solution",
+        text: "We discuss your goals, systems and constraints, then recommend an approach.",
+      },
+      {
+        title: "Define the work",
+        text: "We agree what will be delivered and what it will cost. Where it makes sense, we start with a small engagement.",
+      },
+      {
+        title: "Design and build",
+        text: "We develop the solution and share working versions for your review.",
+      },
+      {
+        title: "Put it into use",
+        text: "We implement it and connect it to your existing systems.",
+      },
+    ],
   },
-  before: {
-    title: "What we agree before a pilot",
-    text: "We agree what data is needed, who can access it, which decisions stay with your team and how we’ll measure whether the pilot helped.",
+  agency: {
+    title: "An engineering partner for agencies",
+    text: "Take on AI and software projects with confidence in the technical side. We work with you from planning to delivery, with responsibilities agreed at the start.",
+    button: { label: "Discuss a partnership", href: ask("agency") },
+  },
+};
+
+/* ==================== About ==================== */
+export const about = {
+  title: "About Axora Technologies",
+  text: "Axora Technologies is an AI consultancy and software engineering agency. We help businesses adopt AI, automate operations, develop custom software and integrate technology into their existing products and processes.",
+  why: {
+    title: "Why we advise and build",
+    text: "Advice is hard to act on when nobody is responsible for building it. Software is wasted when it solves the wrong problem. We take responsibility for both: finding the right solution, then designing, developing and implementing it.",
     button: shared.cta,
   },
 };
 
-const OPTION = {
-  automation: "AI & Workflow Automation",
-  software: "Custom Software & Integrations",
-  consulting: "AI & Software Consulting",
-  invoice: "Invoice & Purchase Order Automation",
-  unsure: "Not sure",
-};
-
+/* ==================== Contact ==================== */
 export const contact = {
-  title: ["Tell us what you want to ", ["improve.", "hu"]],
-  text: "Share the workflow or software need, the tools involved and what a better outcome would look like. You don’t need a finished brief.",
+  title: "Discuss your project",
+  text: "Tell us what you want to solve, build or improve. General terms are fine.",
   form: {
-    title: "Tell us about your project",
+    title: "Your project",
     name: "Name",
     email: "Work email",
-    need: "What do you want to improve?",
-    needExample:
-      "Example: Our team copies supplier invoices into our accounting software and checks them against purchase orders.",
-    company: "Company (optional)",
     service: "Service (optional)",
-    tools: "Which tools are involved? (optional)",
-    often: "How often does this happen? (optional)",
     serviceEmpty: "Select a service",
-    services: Object.values(OPTION),
+    /* `ask` is the ?service= value that fills it in, `was` an older one that still does. The example above the
+       description follows the choice, and only for work that recurs the form asks how often it comes up. */
+    services: [
+      {
+        ask: "consulting",
+        label: nameOf.consulting,
+        example: "For example, our support team needs better search. Should we buy a tool or build one?",
+      },
+      {
+        ask: "automation",
+        was: "invoice-po",
+        label: nameOf.automation,
+        example: "For example, requests arrive by email and someone types them into our system by hand.",
+        recurs: true,
+      },
+      {
+        ask: "software",
+        label: nameOf.software,
+        example: "For example, we have designs for a booking app and need someone to build the first release.",
+      },
+      {
+        ask: "healthcare",
+        label: "Healthcare & Dental Software",
+        example: "For example, we want to add a review step to our clinical documentation product.",
+      },
+      {
+        ask: "agency",
+        label: "Agency Partnership",
+        example: "For example, our client wants an AI assistant in their platform, and we need an engineering partner to build it.",
+      },
+      { label: "Not sure" },
+    ],
+    need: "What do you need help with?",
+    example: "For example, customers keep emailing us for order updates, and we want to give them a portal.",
+    help: "Describe the process in general terms. Please leave out patient details, recordings, medical records, passwords and confidential documents.",
+    company: "Company (optional)",
+    tools: "Which tools are involved? (optional)",
+    often: "How often does this task come up? (optional)",
     oftenEmpty: "Select a frequency",
     frequencies: ["Daily", "Weekly", "Monthly", "Less often", "Not sure"],
-    help: "Please don’t include passwords, customer records or confidential documents.",
     button: "Send enquiry",
     sending: "Sending…",
     sent: "Thanks. We’ve received your enquiry.",
@@ -300,18 +288,11 @@ export const contact = {
     required: "Please complete this field.",
     badEmail: "Enter a valid email address.",
   },
-  // the only ?service= values that fill in the form
-  prefill: new Map([
-    ["automation", OPTION.automation],
-    ["software", OPTION.software],
-    ["consulting", OPTION.consulting],
-    ["invoice-po", OPTION.invoice],
-  ]),
   next: {
     title: "What happens next",
-    text: "We review your enquiry to understand your workflow, the tools involved and whether Axora is a fit. If we need more information, we’ll follow up by email.",
+    text: "We’ll review your enquiry and reply with a recommended next step.",
     email: (address) => ["Prefer email? Write to ", address, "."],
   },
 };
 
-/* The Privacy Policy page of the brief is left out until the owner has approved its text: no page, no links. */
+/* The privacy policy is left out until the owner has approved its text: no page, no links. */

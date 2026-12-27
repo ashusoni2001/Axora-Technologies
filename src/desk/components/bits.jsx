@@ -1,8 +1,5 @@
 import { useEffect, useRef } from "react";
 
-/** A heading from pieces: plain text, ["words", "hu"] in the serif, for people, ["words", "ai"] in the mono, for software. */
-export const Rich = ({ parts }) => parts.map((p, i) => (typeof p === "string" ? p : <span key={i} className={p[1]}>{p[0]}</span>));
-
 /** Text with hyphenated words ("spreadsheet-based") kept on one line. */
 export const Whole = ({ text }) => text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="nobr">{part}</span> : part));
 
@@ -15,7 +12,7 @@ export const Button = ({ link, line }) => (
   </a>
 );
 export const TextLink = ({ link }) => (
-  <a className="tlink" href={link.href}>
+  <a className="tlink" href={link.href} {...(link.external && { target: "_blank", rel: "noopener noreferrer" })}>
     {link.label}
   </a>
 );
@@ -48,9 +45,7 @@ export const Lead = ({ title, text, children, picture, className = "" }) => (
   <section className={`hero ${className}`}>
     <div className="wrap cols">
       <Reveal className="words">
-        <h1 tabIndex={-1}>
-          <Rich parts={title} />
-        </h1>
+        <h1 tabIndex={-1}>{title}</h1>
         <p className="intro">{text}</p>
         {children}
       </Reveal>
@@ -59,26 +54,88 @@ export const Lead = ({ title, text, children, picture, className = "" }) => (
   </section>
 );
 
-/** Heading on the left, the rest on the right, across the whole width. */
-export const Split = ({ title, children, className = "" }) => (
-  <section className={`split ${className}`}>
+/** Heading on the left, the rest on the right, across the whole width. A picture goes below the heading. */
+export const Split = ({ title, picture, children, id, className = "" }) => (
+  <section id={id} className={`split ${picture ? "pictured" : ""} ${className}`}>
     <Reveal className="wrap">
       <h2>{title}</h2>
+      {picture}
       <div className="body">{children}</div>
     </Reveal>
   </section>
 );
 
-/** A few named things, each with a line about it. */
-export const List = ({ items }) => (
-  <ul className="list">
-    {items.map((item) => (
-      <li key={item.title}>
-        <h3>
-          <Whole text={item.title} />
-        </h3>
+/** The name of a thing; with an `href` it is the link to its place. */
+const Named = ({ item }) => <h3>{item.href ? <a href={item.href}><Whole text={item.title} /></a> : <Whole text={item.title} />}</h3>;
+
+/** A few named things below each other, each with a line about it. `steps`: their order matters, so they are counted. */
+export function List({ items, steps = false }) {
+  const Tag = steps ? "ol" : "ul";
+  return (
+    <Tag className={steps ? "list counted" : "list"}>
+      {items.map((item) => (
+        <li key={item.title}>
+          <Named item={item} />
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </Tag>
+  );
+}
+
+/** A few named things side by side: "two" or "three" of them. */
+export function Columns({ items, steps = false, className = "three" }) {
+  const Tag = steps ? "ol" : "ul";
+  return (
+    <Tag className={`wrap ${className}`}>
+      {items.map((item) => (
+        <li key={item.title}>
+          <Reveal>
+            <Named item={item} />
+            {item.status && <p className="status">{item.status}</p>}
+            <p>{item.text}</p>
+            {item.link && <TextLink link={item.link} />}
+          </Reveal>
+        </li>
+      ))}
+    </Tag>
+  );
+}
+
+/** Something Axora has built. It spans the page in green, so nobody takes it for one of the invented examples around it. */
+export const Built = ({ item, id }) => (
+  <Reveal className="wrap">
+    <div className="built" id={id}>
+      <div>
+        <h3 className="large">{item.title}</h3>
+        {item.status && <p className="status">{item.status}</p>}
+      </div>
+      <div>
         <p>{item.text}</p>
-      </li>
+        <TextLink link={item.link} />
+      </div>
+    </div>
+  </Reveal>
+);
+
+/** Buttons to choose one of a few things ([{ id, label }]); exactly one is pressed. */
+export const Picker = ({ label, items, on, choose, className = "" }) => (
+  <div className={`picker ${className}`} role="group" aria-label={label}>
+    {items.map((item) => (
+      <button key={item.id} type="button" className="pick" aria-pressed={item.id === on} onClick={() => choose(item.id)}>
+        {item.label}
+      </button>
     ))}
-  </ul>
+  </div>
+);
+
+/** All of them lie in the same place and one is visible, so choosing another moves nothing around it. */
+export const Stack = ({ items, on, children }) => (
+  <div className="stack">
+    {items.map((item) => (
+      <div key={item.id} data-on={item.id === on || undefined}>
+        {children(item)}
+      </div>
+    ))}
+  </div>
 );

@@ -10,7 +10,7 @@ import { PAGES } from './src/data/deskPages.js'
  * Site design switches (set in `.env` locally, or in the Vercel env vars;
  * redeploy / restart `npm run dev` after changing them).
  *
- *   VITE_CLEAR_DESK_DESIGN  on / true / 1 -> the Clear Desk design, seven pages
+ *   VITE_CLEAR_DESK_DESIGN  on / true / 1 -> the Clear Desk design, four pages
  *                                            (entry: src/desk/main.jsx)
  *   VITE_IMMERSIVE_DESIGN   on / true / 1 -> the dark immersive 3D design
  *                                            (entry: src/immersive/main.jsx)

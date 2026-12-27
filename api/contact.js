@@ -33,6 +33,25 @@ function tooMany(ip, now) {
   return false;
 }
 
+/* Why an email wasn't sent, in our own words. The log gets one of these and nothing else: never the enquiry, an
+   address, what the mail server said or anything about the login. */
+const REASONS = {
+  NOTSET: "not-configured",
+  EAUTH: "login",
+  EDEADLINE: "timeout",
+  ETIMEDOUT: "timeout",
+  ECONNECTION: "connection",
+  ECONNREFUSED: "connection",
+  ECONNRESET: "connection",
+  ESOCKET: "connection",
+  EDNS: "connection",
+  ETLS: "connection",
+  EENVELOPE: "refused",
+  EMESSAGE: "refused",
+};
+const reason = (error) => (Object.hasOwn(REASONS, String(error?.code)) ? REASONS[error.code] : "other");
+const because = (code) => Object.assign(new Error(code), { code });
+
 /** The enquiry as clean text, or undefined if the form on the site can't have sent it. */
 function read(req) {
   let body;
@@ -55,7 +74,7 @@ function read(req) {
 
 async function send({ name, email, company, need, ...rest }) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_PASS) throw new Error("SMTP_PASS is not set");
+  if (!SMTP_PASS) throw because("NOTSET");
   const user = SMTP_USER || MAILBOX;
   const port = Number(SMTP_PORT || 465);
   const mailbox = nodemailer.createTransport({
@@ -71,7 +90,7 @@ async function send({ name, email, company, need, ...rest }) {
   const lines = Object.entries({ name, email, company, ...rest }).filter(([, value]) => value);
   let timer;
   const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`the mail server took longer than ${DEADLINE / 1000} s`)), DEADLINE);
+    timer = setTimeout(() => reject(because("EDEADLINE")), DEADLINE);
   });
   try {
     await Promise.race([
@@ -100,11 +119,8 @@ export default async function handler(req, res) {
   try {
     await send(enquiry);
   } catch (error) {
-    // The visitor is told that it wasn't sent. The log keeps the enquiry for a while, so it can still be answered.
-    // An unreachable server gives an error with a code and no message. For a refused login, the length (never the
-    // password itself) shows whether it arrived here whole.
-    const hint = error.code === "EAUTH" ? `; the password used has ${process.env.SMTP_PASS.length} characters` : "";
-    console.error(`Enquiry NOT emailed (${error.message || error.code}${hint}). Answer it from here:`, JSON.stringify(enquiry));
+    // The visitor is told that it wasn't sent, keeps what they typed and can write to the address instead.
+    console.error("contact_email_failed", reason(error));
     return answer(502);
   }
   return answer(200);

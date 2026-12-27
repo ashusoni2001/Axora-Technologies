@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button, Lead, List, Reveal, Split, Whole } from "../components/bits";
-import { software as copy } from "../../data/desk";
+import { Button, Lead, List, Reveal, Split, TextLink, Whole } from "../components/bits";
+import { software as copy } from "../retired";
 import { Dots, Solid } from "../stage/Stage";
 import { useWide } from "../stage/context";
 
@@ -38,6 +38,7 @@ function Approvals() {
 
 export default function Software() {
   const wide = useWide();
+  const { agency } = copy;
   const what = <Solid name="software" yaw={0.2} label="Four separate tools around a new one. They come apart, and then all plug into it." />;
   return (
     <main>
@@ -61,7 +62,8 @@ export default function Software() {
               <Whole text={example.title} />
             </h2>
             <p className="note">{example.note}</p>
-            <p>{example.text.map((part) => (typeof part === "string" ? part : part[0])).join("")}</p>
+            <p>{example.text}</p>
+            <TextLink link={example.link} />
           </Reveal>
           <Reveal>
             <Approvals />
@@ -69,7 +71,29 @@ export default function Software() {
         </div>
       </section>
 
-      <Split title={copy.delivery.title}>
+      <section id="agency-partnerships" className="agencies">
+        <div className="wrap cols">
+          <Reveal className="words">
+            <h2>{agency.title}</h2>
+            <p>{agency.text}</p>
+            <Button link={agency.button} />
+          </Reveal>
+          <Dots form="graph" />
+        </div>
+        <Reveal className="wrap">
+          <h3>{agency.agree}</h3>
+          <ul className="four">
+            {agency.items.map((item) => (
+              <li key={item.title}>
+                <h4>{item.title}</h4>
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+      </section>
+
+      <Split title={copy.delivery.title} className="band">
         <p>{copy.delivery.text}</p>
         <Button link={copy.delivery.button} />
       </Split>

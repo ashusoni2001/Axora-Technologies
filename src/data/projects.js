@@ -129,15 +129,15 @@ export const projects = [
     desc: "An agent-first enterprise assistant that turns a document library into a conversational knowledge base — inside WhatsApp, Telegram, the web and a REST API. The full AI stack can run on the customer's own hardware, with page-level citations on every answer.",
     tags: ["Python", "FastAPI", "Ollama", "LanceDB", "BGE-M3", "ReAct Agent"],
     status: "live",
-    statusLabel: "Live pilot",
+    statusLabel: "Product demonstration",
     metrics: [
       { value: "~20K", label: "Lines of code" },
       { value: "39", label: "File formats" },
       { value: "4", label: "Swappable LLMs" },
     ],
     caseStudy: {
-      kicker: "Enterprise RAG · Live pilot",
-      hook: "Your data never leaves your walls.",
+      kicker: "Enterprise RAG · Product demonstration",
+      hook: "Ask questions and check answers against the original source pages.",
       summary:
         "AirRAG is a conversational AI agent for an organization's documents. It reasons about each question with a ReAct loop and multiple tools — searching, delivering files, analysing data, recalling memory — and grounds every claim with a page-level citation. The whole stack can run locally on your own hardware, or switch to OpenAI / Anthropic per channel when policy allows.",
       problem:

@@ -77,11 +77,11 @@ export function createHand({ ask, route }) {
 
   return {
     spot,
-    /** Makes the picture of a station turnable. One that lies behind words can be taken anywhere between them. */
+    /** Makes the picture of a station turnable. One that lies behind words can be taken anywhere between them, but not on a card or panel. */
     listen(s) {
       const area = s.behind ? s.el.closest("section") : s.el;
       const down = (e) => {
-        if (e.button || !e.isPrimary || (s.behind && e.target.closest("a, button, p, h1, h2, h3"))) return;
+        if (e.button || !e.isPrimary || (s.behind && e.target.closest("a, button, summary, p, h1, h2, h3, .card, .built"))) return;
         held = { s, area, id: e.pointerId, x: e.clientX, y: e.clientY, finger: e.pointerType === "touch", on: false };
       };
       area.addEventListener("pointerdown", down);

@@ -1,7 +1,7 @@
 import { contact as reach } from "../../data/contact";
 import { contact as copy } from "../../data/desk";
 import EnquiryForm from "../components/EnquiryForm";
-import { Reveal, Rich, WithEmail } from "../components/bits";
+import { Reveal, WithEmail } from "../components/bits";
 import { Dots } from "../stage/Stage";
 
 export default function Contact() {
@@ -10,9 +10,7 @@ export default function Contact() {
       <section className="hero contact">
         <div className="wrap">
           <Reveal className="words">
-            <h1 tabIndex={-1}>
-              <Rich parts={copy.title} />
-            </h1>
+            <h1 tabIndex={-1}>{copy.title}</h1>
             <p className="intro">{copy.text}</p>
           </Reveal>
           <div className="beside">

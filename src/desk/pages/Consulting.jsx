@@ -1,8 +1,9 @@
 import { Button, Lead, List, Reveal, Split } from "../components/bits";
-import { consulting as copy } from "../../data/desk";
+import { consulting as copy } from "../retired";
 import { Dots, Solid } from "../stage/Stage";
 
 export default function Consulting() {
+  const { decisions } = copy;
   return (
     <main>
       <Lead title={copy.title} text={copy.text} picture={<Dots form="net" />} />
@@ -21,23 +22,30 @@ export default function Consulting() {
         <List items={copy.receive.items} />
       </Split>
 
-      <section id="assessment-example" className="steps band compare">
+      {/* two problems in the words of the person who has them, each with its three options */}
+      <section id="assessment-example" className="steps band decisions">
         <Reveal className="wrap heading">
-          <h2>{copy.example.title}</h2>
-          <p className="note">{copy.example.note}</p>
+          <h2>{decisions.title}</h2>
+          <p className="note">{decisions.note}</p>
         </Reveal>
-        <ul className="wrap three">
-          {copy.example.options.map((option) => (
-            <li key={option.title}>
-              <Reveal>
-                <h3>{option.title}</h3>
-                <p>{option.text}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+        {decisions.items.map((item) => (
+          <Reveal key={item.says} className="wrap decision">
+            <div className="words">
+              <h3>{item.says}</h3>
+              {item.text && <p>{item.text}</p>}
+            </div>
+            <ul className="list">
+              {item.options.map((option) => (
+                <li key={option.title}>
+                  <h4>{option.title}</h4>
+                  <p>{option.text}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        ))}
         <div className="wrap actions">
-          <Button link={copy.example.button} />
+          <Button link={decisions.button} />
         </div>
       </section>
     </main>
