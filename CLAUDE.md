@@ -5,14 +5,16 @@
 - **Package:** `axora-portfolio@1.0.0`
 - **Dev:** `npm run dev` | **Build:** `npm run build` | **Lint:** `npm run lint`
 - **Deploy target:** Vercel (auto-detects Vite)
-- **Two designs, one build switch — `VITE_IMMERSIVE_DESIGN`** (see "Immersive design" below):
-  `on`/`true`/`1` → the dark immersive 3D design (`src/immersive/`); anything else or unset →
-  the current light design (`src/main.jsx` → `App.jsx`). Default = current design.
+- **Three designs, two build switches** (`on`/`true`/`1`; anything else or unset = off):
+  `VITE_CLEAR_DESK_DESIGN` → the Clear Desk design, eight pages (`src/desk/`, see below);
+  `VITE_IMMERSIVE_DESIGN` → the dark immersive 3D design (`src/immersive/`); neither → the
+  current light design (`src/main.jsx` → `App.jsx`). Both on → Clear Desk wins.
 - **Current design:** Light, token-driven with a runtime theme switcher. Rebuilt on the
   `dev` branch from the `A:\ML_WORK\ML_WORK\Axora-Technologies` reference prototype.
 
 ## Project Structure
 ```
+api/contact.js                          — server function on Vercel: emails the Clear Desk contact form
 src/
 ├── components/
 │   ├── background/NeuralCanvas.jsx      — full-page accent-reactive dot network
@@ -25,6 +27,11 @@ src/
 ├── lib/animations.js                   — Framer Motion reveal presets
 ├── index.css                           — design tokens + bespoke component classes
 ├── App.jsx                             — bg layers + shell + sections + ThemeSwitcher
+├── desk/                               — the Clear Desk design (only built when switched on)
+│   ├── main.jsx · DeskApp.jsx · router.jsx · route.js · desk.css (standalone, no Tailwind)
+│   ├── sendEnquiry.js · enquiry.js     — sends the contact form to api/contact.js · what both sides check
+│   ├── stage/                          — own WebGL 2 engine: dots, 3D objects, hover and drag
+│   └── components/ · pages/ · fonts/ · assets/
 └── immersive/                          — the immersive design (only built when switched on)
     ├── main.jsx · ImmersiveApp.jsx · immersive.css (standalone, no Tailwind)
     ├── stage/{createBrainStage, shapes}.js — Three.js dot-brain engine (lazy-loaded)
@@ -54,6 +61,68 @@ src/
   honours `prefers-reduced-motion`.
 - `Button` renders `<a>` when given `href`, else `<button>`; `icon` is an Icon name string.
 - ESLint: `motion` is whitelisted in varsIgnorePattern.
+
+## Clear Desk design (`VITE_CLEAR_DESK_DESIGN`)
+Pale green, eight real pages, dots that turn into one 3D object per page. Colors ("Clear Desk") and
+menu (A, "All open") chosen by the owner on 2026-12-20 out of `../portfolio-themes`, the content and the
+version of every page on 2026-12-22 out of `../portfolio-content`.
+- **Proposal, not final (2026-12-23):** built in so the owner can judge it on the real site; the state
+  before is saved in `../portfolio-before-2026-12-23`. It covers Home (opening, the prompt about documents,
+  examples shown before the services with a part of their page), Healthcare (opening, the dental visit, "What
+  we can help you build", the last sentence of step 1), Automation (AirRAG and the sample policy under one
+  heading), Invoice (the paragraph about PDFs), About (the headline), Contact (the text at the top, what
+  happens next), the links to the form beside the dental visit, AirRAG and the approvals example, and the
+  descriptions of Home and Healthcare in `deskPages.js`. The rest is the owner's choice of 2026-12-22.
+- **What every text serves:** Axora builds AI that can be checked. Each result shows the page, sentence or
+  rule behind it, a missing fact stays blank, and Axora says so when a ready-made tool is enough.
+- **Words** live in `src/data/desk.js`, those of the healthcare page in `src/data/deskHealthcare.js`;
+  page addresses, titles and descriptions in `src/data/deskPages.js`. Contact details come from
+  `src/data/contact.js`. Don't add headlines, numbers, testimonials, clients or services that the owner
+  hasn't approved.
+- **Content rules (owner, 2026-12-22):** a company speaks, not a person: no careers, no founder, no lists
+  of technologies. The paragraph about dental experience stands once, as it is; nothing is added to it.
+  Every example is invented, written in advance and says so; none pretends to record, upload or send.
+  AirRAG is a product demonstration and nothing more. No claims about medical results, legal compliance,
+  savings or accuracy. Project texts and status labels in `src/data/projects.js` aren't used here.
+- **The dental visit** (`deskHealthcare.js`): one row per line of the visit. A draft says nothing that
+  wasn't said in the line beside it, so no date, no booking, no advice. One line is still open (coming back
+  in two weeks); one was said by nobody and is the gap the dentist fills in. Home shows the rows in `onHome`.
+- **Two kinds of proof, never mixed:** the green panel (`Built`) is for something Axora has really built,
+  white cards are invented examples with their label. Headings are set in one font; the serif is for whole
+  lines in a person's voice, never for a word inside a heading.
+- **Pages:** `vite.config.js` (`deskDesign`) writes one HTML file per page with its own title and
+  description. A new page needs an entry in `deskPages.js` and in `DeskApp.jsx`.
+  `npm run preview` answers `/about` with the home page's file (the app corrects it); a plain
+  static host and `/about/` get the right file.
+- **Menu:** the lists in `shared` (`desk.js`) feed the bar, the sheet and the footer. Below 941px the
+  sheet takes over (`desk.css` and `components/Header.jsx`). `shared.within`: a page without its own
+  place marks the one it belongs to (invoice → Automation). "Examples" is `/#work` and is never marked.
+- **Links that must keep working:** `#top #expertise #services #work #how-we-work #about #contact` on the
+  home page; `#documentation-example`, `#document-answers`, `#airrag`, `#assessment-example`,
+  `#approvals-example`, `#agency-partnerships`; `/contact?service=` with the `ask` values in `desk.js` (anything else: blank).
+- **Colors:** page colors are the tokens at the top of `desk.css`; dots and 3D objects can't read
+  CSS, theirs are in `stage/colours.js`. Green = software, plum = a person, in words, dots and
+  objects alike. Raspberry is the main button and nothing else. Bands are lighter than the page.
+- **Owner's rules:** dots always stay; at most one 3D object per page; scrolling tells the story;
+  every picture can be pointed at and dragged, clicking does nothing; nothing overlaps anything;
+  nothing is drawn while nothing moves. A section must not become a stacking context.
+- **Reduced motion / no WebGL:** still pictures in `assets/stills/`; retake them if colors change, and
+  `box` and the objects of the service pages also if a service is renamed or moved: its name is on them.
+- **Contact form:** the chosen service decides the example above the description and, with `recurs`, asks
+  how often the task comes up. `sendEnquiry` posts to `/api/contact` (`api/contact.js`), which emails the
+  enquiry with Nodemailer through the company's own mailbox at GoDaddy: signed in as
+  as@axoratechnologies.in, to the address in `src/data/contact.js` (support@); a reply goes to the visitor
+  (owner, 2026-12-20; same way as Karmon). GoDaddy can take 9 s, so keep the time
+  limits (25 s in the function, 30 s in the browser). Needs one secret, `SMTP_PASS`, in Vercel and in
+  `.env` (see `.env.example`). The form says "received" only after the mail server has accepted it; in every other case it shows the approved
+  "wasn't sent" line, keeps all input, and the enquiry is written to the function's log. Hidden trap
+  field against bots, 5 per visitor in 10 minutes, 30 an hour in total. `npm run dev` runs the same
+  function (`contactApi` in `vite.config.js`), so with a real password it sends real email; `npm run
+  preview` doesn't run it. The function is deployed with every design, but only Clear Desk calls it.
+- **Not live-ready until:** the owner has approved the texts of 2026-12-23 and confirmed that AirRAG shows a
+  page for every answer and says so when it finds nothing (Home promises both); a dentist has read the sample
+  visit; `SMTP_PASS` is set and a real enquiry has arrived; and the Privacy Policy text is approved (the page
+  and all links to it are left out until then).
 
 ## Immersive design (`VITE_IMMERSIVE_DESIGN`)
 Dark "one brain, two halves" design: a fixed Three.js canvas of ~16k dots (7k on phones) —
@@ -94,6 +163,7 @@ Ported from the approved prototype (`Downloads/axora-immersive-site`, incl. its 
 - **Company:** Axora Technologies
 - **Email:** support@axoratechnologies.in
 - **Phone:** +91 9654252335
-- **LinkedIn:** https://www.linkedin.com/company/axora-technologies-exports/ (live in footer)
+- **LinkedIn:** the address is in `src/data/contact.js` and linked in the two older designs. Clear Desk leaves
+  the link out until that page has its new address; the old one carries another company's name.
 - **GitHub:** intentionally disabled ("coming soon")
 - **Tone:** Professional consultancy (not freelancer) — no fabricated stats
