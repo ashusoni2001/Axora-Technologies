@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "./look.js";
 import "./fonts/fonts.css";
 import "./desk.css";
 import DeskApp from "./DeskApp.jsx";

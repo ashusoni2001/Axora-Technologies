@@ -1,35 +1,32 @@
-import { Built, Button, Columns, Lead, List, Reveal, Split, TextLink } from "../components/bits";
+import { Button, Columns, Lead, List, Reveal, Split, TextLink } from "../components/bits";
+import { Drawing } from "../components/Drawing";
 import { home } from "../../data/desk";
 import { Dots } from "../stage/Stage";
-import { useStage, useWide } from "../stage/context";
+import { useStage } from "../stage/context";
 
 /** Keeps the old one-page site's #links working: each lands on the section that replaced it. */
 const OldLink = ({ id }) => <span id={id} className="anchor" />;
 
-/** A story in words: what it is on the left, what was done on the right. `more` stays closed until it is asked for. */
-const Story = ({ item, id, onToggle }) => (
-  <div className="wrap cols" id={id}>
-    <Reveal className="words">
-      <h3 className="large">{item.title}</h3>
-      <p className="status">{item.status}</p>
-    </Reveal>
-    <Reveal className="words">
-      {item.text.map((t) => (
-        <p key={t}>{t}</p>
-      ))}
+/** One of the three projects, all alike: its picture, its name, what it does. `more` stays closed until it is asked for. */
+const Project = ({ item, id, place, onToggle }) => (
+  <article id={id}>
+    <Drawing name={item.picture} place={place} alt={item.alt} />
+    <h3>{item.title}</h3>
+    <p className="status">{item.status}</p>
+    <p>{item.text}</p>
+    <div>
+      <TextLink link={item.link} />
       {item.more && (
         <details className="more" onToggle={onToggle}>
           <summary>{item.more.title}</summary>
           <p>{item.more.text}</p>
         </details>
       )}
-      {item.link && <TextLink link={item.link} />}
-    </Reveal>
-  </div>
+    </div>
+  </article>
 );
 
 export default function Home() {
-  const wide = useWide();
   const { engine } = useStage();
   const { direct, what, who, work, why, close } = home;
 
@@ -61,19 +58,17 @@ export default function Home() {
       </Split>
 
       <section id="work" className="examples">
-        {wide && <Dots form="globe" behind bright={0.62} fit={1} />}
         <Reveal className="wrap heading">
           <h2>{work.title}</h2>
         </Reveal>
-        {/* the dots keep clear of its words, so they have to know when there are more of them */}
-        <Story id="dental" item={work.assistant} onToggle={() => engine?.measure()} />
-        {!wide && (
-          <div className="wrap">
-            <Dots form="globe" />
+        <Reveal className="wrap">
+          <div className="trio">
+            {/* the page's dots keep clear of the sheet, so they have to know when it gets taller */}
+            <Project id="dental" item={work.assistant} place={0} onToggle={() => engine?.measure()} />
+            <Project id="airrag" item={work.airrag} place={1} />
+            <Project item={work.consultancy} place={2} />
           </div>
-        )}
-        <Built id="airrag" item={work.airrag} />
-        <Story item={work.consultancy} />
+        </Reveal>
       </section>
 
       <section className="steps band">

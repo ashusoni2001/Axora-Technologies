@@ -12,6 +12,9 @@ import { PAGES } from './src/data/deskPages.js'
  *
  *   VITE_CLEAR_DESK_DESIGN  on / true / 1 -> the Clear Desk design, four pages
  *                                            (entry: src/desk/main.jsx)
+ *   VITE_CLEAR_DESK_THEME   green         -> Clear Desk in its first colours, pale green
+ *                           anything else -> Frost Aurora, pale blue (src/desk/look.js)
+ *   VITE_CLEAR_DESK_GLASS   off           -> no glass look for the box and the AirRAG panel
  *   VITE_IMMERSIVE_DESIGN   on / true / 1 -> the dark immersive 3D design
  *                                            (entry: src/immersive/main.jsx)
  *   neither                               -> the current light design
@@ -66,7 +69,9 @@ function immersiveDesign() {
  * title and description (dist/about/index.html and so on), so a refresh, a
  * bookmark or a search engine finds a real page. They all load the same app.
  */
-function deskDesign() {
+function deskDesign(theme, glass) {
+  const frost = String(theme ?? '').trim().toLowerCase() !== 'green'
+  const glassy = String(glass ?? '').trim().toLowerCase() !== 'off'
   const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
   const pageAt = (url) => {
     const path = url.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
@@ -92,13 +97,14 @@ function deskDesign() {
         return {
           // Its fonts and its small tab icon are its own files; nothing is asked from Google.
           html: named(swapEntry(html, DESK_ENTRY), page)
+            .replace('<html ', `<html ${frost ? 'data-look="frost" ' : ''}${glassy ? 'data-glass="on" ' : ''}`)
             .replace(GOOGLE_FONTS, '')
             .replace(/\s*<link rel="preconnect"[^>]*>/g, '')
             .replace('href="/axora-logo.png"', 'href="/src/desk/assets/icon.png"'),
           tags: [
-            { tag: 'meta', attrs: { name: 'theme-color', content: '#fafdf8' }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'theme-color', content: frost ? '#f6f9fe' : '#fafdf8' }, injectTo: 'head' },
             // Page colour before any CSS arrives; the same as --bg in src/desk/desk.css.
-            { tag: 'style', children: 'html{background:#e8f5e3;color-scheme:light}', injectTo: 'head' },
+            { tag: 'style', children: `html{background:${frost ? '#edf3fb' : '#e8f5e3'};color-scheme:light}`, injectTo: 'head' },
           ],
         }
       },
@@ -157,7 +163,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const desk = isOn(env.VITE_CLEAR_DESK_DESIGN)
   const immersive = !desk && isOn(env.VITE_IMMERSIVE_DESIGN)
-  const design = desk ? [deskDesign(), contactApi(mode)] : immersive ? [immersiveDesign()] : []
+  const design = desk ? [deskDesign(env.VITE_CLEAR_DESK_THEME, env.VITE_CLEAR_DESK_GLASS), contactApi(mode)] : immersive ? [immersiveDesign()] : []
 
   return {
     // Clear Desk has no Tailwind.

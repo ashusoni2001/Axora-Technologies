@@ -9,6 +9,19 @@ vec4 see(vec3 p) {
   return vec4(p.xy * 2. / uView, -p.z / 3000. * w, w);
 }`;
 
+/** How far a point is from the edge of a rounded block (below 0: inside), and an even grain. */
+const HELP = /* glsl */ `
+float away(vec2 p, vec2 h, float r) {
+  vec2 q = abs(p) - h + r;
+  return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
+}
+float noise(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * .1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+`;
+
 /** How many shadow makers an object can have. */
 export const SHADES = 12;
 
@@ -50,16 +63,7 @@ uniform vec4 uShadeAt[${SHADES}]; // middle x, z, half width, half depth
 uniform vec4 uShadeUp[${SHADES}]; // corner radius, y0, y1, strength
 out vec4 colour;
 
-float away(vec2 p, vec2 h, float r) {
-  vec2 q = abs(p) - h + r;
-  return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
-}
-vec3 linear(vec3 c) { return c * (c * (c * .305306 + .682171) + .012523); }
-float noise(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * .1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
+${HELP}vec3 linear(vec3 c) { return c * (c * (c * .305306 + .682171) + .012523); }
 void main() {
   // condensing out of dots, or dissolving into them
   if (uSolid < 1. && noise(floor(gl_FragCoord.xy / uGrain)) > uSolid) discard;
@@ -98,6 +102,90 @@ void main() {
   vec3 c = base * light + vec3(1., .97, .98) * shine * .2 * (1. - vCol.a) + uAbove * edge * .16 * uShine;
   c = mix(c, base, vLit);
   colour = vec4(pow(c, vec3(.4545)) * uAlpha, uAlpha);
+}`,
+];
+
+/* ---------- parts made of glass (the layers of the box) ----------
+   What has been drawn so far lies in uBehind. The glass shows it a little blurred, bent towards the middle near its edges
+   and split into colours there, tints it, and catches the light along its rim. */
+export const GLASS = [
+  SOLID[0],
+  /* glsl */ `
+in vec3 vAt;
+in vec3 vUp;
+in vec4 vCol;
+in float vLit;
+uniform mat4 uRoot;
+uniform sampler2D uBehind;
+uniform vec4 uFrame; // the piece of the canvas that uBehind shows: left, bottom, width, height in pixels
+uniform vec4 uSlab;  // the height it stands at, how thick it is, half its width, the radius of its corners
+uniform vec3 uLamp, uEye;
+uniform float uSolid, uGrain, uDpr;
+uniform vec4 uTouch;
+uniform int uShades;
+uniform vec4 uShadeAt[${SHADES}];
+uniform vec4 uShadeUp[${SHADES}];
+out vec4 colour;
+${HELP}
+void main() {
+  if (uSolid < 1. && noise(floor(gl_FragCoord.xy / uGrain)) > uSolid) discard;
+  if (vLit > .5) {
+    colour = vec4(vCol.rgb, 1.);
+    return;
+  }
+  vec3 n = normalize(vUp);
+  float level = smoothstep(.5, .95, n.y); // 1 on the upper side, 0 on the sides around it
+  float up = clamp((vAt.y - uSlab.x) / uSlab.y, 0., 1.);
+  float deep = -away(vAt.xz, vec2(uSlab.z), uSlab.w); // how far in from the edge
+  vec2 q = max(abs(vAt.xz) - uSlab.z + uSlab.w, 0.);
+  vec2 way = length(q) > .001 ? normalize(q) * sign(vAt.xz) : vec2(0.); // towards the nearest edge
+  float bent = 1. - smoothstep(0., uSlab.w, deep);
+  bent *= bent;
+
+  vec3 bend = mix(vec3(n.x, up - .5, n.z) * .7, vec3(way.x, 0., way.y) * bent, level);
+  vec2 push = (mat3(uRoot) * bend).xy * -34. * uDpr;
+  vec3 sum = vec3(0.);
+  float cover = 0.;
+  for (int k = -2; k <= 2; k++) {
+    float f = float(k);
+    vec2 px = gl_FragCoord.xy - uFrame.xy + push * (1. + f * .07) + vec2(cos(f * 2.4), sin(f * 2.4)) * 1.6 * uDpr;
+    vec4 b = textureLod(uBehind, px / uFrame.zw, 1.3);
+    sum += b.rgb * vec3(k <= 0 ? 1. : 0., abs(k) <= 1 ? 1. : 0., k >= 0 ? 1. : 0.);
+    cover += abs(k) <= 1 ? b.a : 0.;
+  }
+  cover /= 3.;
+  vec3 back = min(sum / 3., vec3(cover));
+
+  float shade = 1.;
+  if (n.y > .6) {
+    vec2 lean = uLamp.xz / uLamp.y;
+    for (int i = 0; i < ${SHADES}; i++) {
+      if (i >= uShades) break;
+      vec4 s = uShadeUp[i];
+      if (s.z <= vAt.y + .6) continue;
+      float from = max(s.y - vAt.y, 0.);
+      float d = min(away(vAt.xz + lean * from - uShadeAt[i].xy, uShadeAt[i].zw, s.x), away(vAt.xz + lean * (s.z - vAt.y) - uShadeAt[i].xy, uShadeAt[i].zw, s.x));
+      float soft = 3. + from * .16;
+      shade *= 1. - s.w * (1. - smoothstep(-soft, soft, d));
+    }
+  }
+
+  vec3 tint = pow(vCol.rgb, vec3(1.7));
+  float body = mix(.5, .28 + .2 * bent, level);
+  vec4 c = vec4(tint * body, body) + vec4(back, cover) * (1. - body);
+  float dark = (1. - shade) * .26;
+  c = vec4(tint * .3 * dark, dark) + c * (1. - dark);
+
+  float faces = dot(way, normalize(uLamp.xz)) * .5 + .5; // 1 = this edge looks towards the lamp
+  float across = dot(vAt.xz, vec2(.7071, -.7071)) / uSlab.z + uEye.x * 1.2; // moves when the box is turned
+  float wide = (across - .1) * 3.2;
+  float thin = (across - .55) * 9.;
+  float w = level * ((1. - smoothstep(1.5, 8., deep)) * mix(.25, .9, faces) + bent * (1. - faces) * .3 + exp(-wide * wide) * .16 + exp(-thin * thin) * .12);
+  w += (1. - level) * ((1. - smoothstep(0., .22, up)) * .28 + smoothstep(.74, 1., up) * .55);
+  w += pow(max(dot(n, normalize(uLamp + uEye)), 0.), 60.) * .5 + pow(1. - max(dot(n, uEye), 0.), 3.) * .22;
+  vec2 off = (gl_FragCoord.xy - uTouch.xy) / uTouch.z;
+  w = clamp(w + exp(-dot(off, off) * 3.) * uTouch.w * .6, 0., .92);
+  colour = vec4(vec3(w), w) + c * (1. - w);
 }`,
 ];
 

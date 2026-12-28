@@ -13,9 +13,9 @@
 import { apply, createGL, pose, within } from "./gl.js";
 import { rgb } from "./geometry.js";
 import { createHand, still } from "./hand.js";
-import { DOTS, GLOW, PRINT, ROPE, ROPES, SHADES, SOLID, WORDS } from "./shaders.js";
+import { DOTS, GLASS, GLOW, PRINT, ROPE, ROPES, SHADES, SOLID, WORDS } from "./shaders.js";
 import { FORMS, TILT, makeForm, reach } from "./shapes.js";
-import { LIGHT, PEOPLE, SOFTWARE } from "./colours.js";
+import { LIGHT, PEOPLE, SOFTWARE, glassy } from "./colours.js";
 import { clamp, makeSolid, ramp, surface } from "./solids.js";
 
 const OVER = 120; // how far the canvas reaches beyond the window, above and below (also in styles.css)
@@ -41,6 +41,7 @@ export function createStage(holder, extras) {
   if (!gpu) return null;
   const { gl } = gpu;
   const [solids, glow, print, rope, dots] = [SOLID, GLOW, PRINT, ROPE, DOTS].map((p) => gpu.program(...p));
+  let glass = glassy ? gpu.program(...GLASS) : null; // null: the box is drawn like the other objects
   const small = innerWidth < 760;
   const N = small ? 7000 : 16000;
 
@@ -162,9 +163,10 @@ export function createStage(holder, extras) {
       a.left = Math.max(a.left, VH * 0.53);
       b.reached = Math.max(b.reached, a.left + VH * 0.3);
     }
+    // (dots may pass behind a panel made of glass, which blurs them)
     // blocks of words: everything that comes in together counts as one, unless it spans the whole page or has a
     // picture in it
-    words = [...document.querySelectorAll("main .reveal, main form")].flatMap((e) => (e.matches(".wrap") || e.querySelector(".slot") ? [...e.children].filter((c) => !c.matches(".slot")) : [e])).map(pageBox);
+    words = [...document.querySelectorAll("main .reveal, main form")].flatMap((e) => (e.matches(".wrap") || e.querySelector(".slot") ? [...e.children].filter((c) => !c.matches(glassy ? ".slot, .built" : ".slot")) : [e])).map(pageBox);
     ask();
   }
   let stale = false;
@@ -225,6 +227,38 @@ export function createStage(holder, extras) {
   const ropeTint = new Float32Array(ROPES * 4);
   const wordBox = new Float32Array(WORDS * 4);
 
+  /** Copies what has been drawn where a layer of glass is about to stand, so the glass can show it. */
+  let behind = null;
+  function copyBehind(now, y) {
+    const side = Math.min(Math.ceil((470 * now.size * dpr) / 64) * 64, canvas.width, canvas.height);
+    if (behind?.side !== side) {
+      if (behind) gl.deleteTexture(behind.t);
+      behind = { side, t: gl.createTexture() };
+      gl.bindTexture(gl.TEXTURE_2D, behind.t);
+      gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(side)) + 1, gl.RGBA8, side, side);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    const [wx, wy, wz] = apply(now.m, 0, y, 0);
+    const w = 1 - wz / (VH * 2.836);
+    const left = clamp(Math.round((wx / w + W / 2) * dpr - side / 2), 0, canvas.width - side);
+    const bottom = clamp(Math.round((wy / w + H / 2) * dpr - side / 2), 0, canvas.height - side);
+    gl.bindTexture(gl.TEXTURE_2D, behind.t);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, left, bottom, side, side);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return [left, bottom, side, side];
+  }
+  function usable() {
+    try {
+      return Boolean(glass?.use());
+    } catch (e) {
+      console.warn("The glass could not be prepared; drawing the box without it.", e);
+      glass = null;
+      return false;
+    }
+  }
+
   function drawSolid(now, amount, top) {
     const { solid, list } = now.t;
     const common = { uRoot: now.m, uView: [W, H], uCam: VH * 2.836 };
@@ -236,17 +270,37 @@ export function createStage(holder, extras) {
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(list);
-    solids.use().set({ ...common, uLamp: within(now.m, LAMP), uEye: within(now.m, [0, 0, 1]), uSolid: amount, uGrain: Math.max(1, 1.6 * dpr), uShades: n, uShadeAt: shadeAt, uShadeUp: shadeUp, uTouch: [hand.spot.x * dpr, canvas.height - (hand.spot.y - top) * dpr, 130 * dpr, hand.spot.power * 0.4], ...LIGHT });
+    const panes = solid.glass && usable() ? solid.glass : [];
+    const later = new Set(panes.flatMap(([p, seam]) => [p, seam]));
+    const scene = { ...common, uLamp: within(now.m, LAMP), uEye: within(now.m, [0, 0, 1]), uSolid: amount, uGrain: Math.max(1, 1.6 * dpr), uShades: n, uShadeAt: shadeAt, uShadeUp: shadeUp, uTouch: [hand.spot.x * dpr, canvas.height - (hand.spot.y - top) * dpr, 130 * dpr, hand.spot.power * 0.4] };
+    solids.use().set({ ...scene, ...LIGHT });
     const part = (p, alpha) => {
       solids.set({ uPart: p.at, uTint: p.tint, uInk: p.ink, uAlpha: alpha });
       gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, p.first * 2);
     };
-    for (const p of solid.parts) if (p.alpha >= 1 && !p.hide) part(p, 1);
+    for (const p of solid.parts) if (p.alpha >= 1 && !p.hide && !later.has(p)) part(p, 1);
+
+    // glass comes after what can be seen through it, the lowest layer first, each with the light that lies on it
+    for (const [p, seam, thick] of panes) {
+      const y = p.at[13];
+      const uFrame = copyBehind(now, y + thick / 2);
+      glass.use().set({ ...scene, uPart: p.at, uBehind: 0, uFrame, uSlab: [y, thick, 150, 26], uDpr: dpr });
+      gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, p.first * 2);
+      if (!(seam?.alpha > 0.01)) continue;
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      solids.use();
+      part(seam, seam.alpha);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+    solids.use();
 
     gl.enable(gl.BLEND);
     gl.depthMask(false);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const p of solid.parts) if (p.alpha > 0.01 && p.alpha < 1) part(p, p.alpha);
+    for (const p of solid.parts) if (p.alpha > 0.01 && p.alpha < 1 && !later.has(p)) part(p, p.alpha);
     gl.bindVertexArray(nothing);
     print.use().set(common);
     for (const p of solid.prints) {
