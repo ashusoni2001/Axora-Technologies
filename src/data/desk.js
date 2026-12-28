@@ -97,12 +97,13 @@ export const home = {
   work: {
     title: "Selected work",
     // Axora's part (the owner, 2026-12-27) of a larger product that belongs to somebody else
+    // `picture`: which one of components/drawings.js; `alt` says what it shows to those who can't see it
     assistant: {
+      picture: "visit",
+      alt: "A voice recording made of dots becomes three documents, each with a tick from a person.",
       title: "AI Assistant for Dental Professionals",
       status: "Healthcare · AI implementation",
-      text: [
-        "Turns recorded dental consultations into clinical notes, referral letters and patient summaries, ready for the dentist to review.",
-      ],
+      text: "Turns recorded dental consultations into clinical notes, referral letters and patient summaries, ready for the dentist to review.",
       // the whole case study; it names no client and no product
       more: {
         title: "Our contribution",
@@ -111,15 +112,20 @@ export const home = {
       link: { label: "Discuss healthcare software", href: ask("healthcare") },
     },
     airrag: {
+      picture: "search",
+      alt: "A question, its answer, and a line from the answer to the passage in a document.",
       title: "AirRAG: AI Document Search",
       status: "Generative AI · Product demonstration",
       text: "Built by Axora to answer questions about documents and show the passages behind each answer.",
       link: { label: "Discuss document search", href: ask("automation") },
     },
     consultancy: {
+      picture: "site",
+      alt: "A website with a form on it that a person has filled in.",
       title: "Website for a Brand Consultancy",
       status: "Web development · Live",
-      text: ["Presents the consultancy’s services and collects client requirements before the first call."],
+      text: "Presents the consultancy’s services and collects client requirements before the first call.",
+      link: { label: "Discuss a website project", href: ask("software") },
     },
   },
   why: {

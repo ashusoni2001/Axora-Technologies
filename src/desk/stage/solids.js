@@ -356,6 +356,8 @@ function box({ logo }) {
 
   const self = {
     ...k, w: 424, h: 572, middle: 0,
+    /** What is made of glass when the glass look is on, from bottom to top: [part, the light on it, thickness]. */
+    glass: [...[2, 1, 0].map((i) => [k.parts[i], seams[i], SLAB]), [lid, null, LID]],
     goal: (open) => ({ open }),
     start: { open: 0 },
     peek: { open: 0.16 },
